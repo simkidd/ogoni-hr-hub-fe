@@ -3,12 +3,27 @@ import { Photo } from "@/components/site/photo";
 import { RecordList, RecordRow } from "@/components/site/record-list";
 import {
   detailGrid,
+  heading,
   PageBanner,
   Section,
   TextBlock,
 } from "@/components/site/section";
 
 export const metadata: Metadata = { title: "About Us" };
+
+// Without a `photo`, a labelled block shows in its place.
+const sponsors: { name: string; title?: string; photo?: string }[] = [
+  {
+    name: "Chief Lesi Maol",
+    // title: "[Title or organisation]",
+    photo: "/photos/img_2194.jpg",
+  },
+  {
+    name: "",
+    // title: "[Title or organisation]",
+    photo: "/photos/1004265569.jpg",
+  },
+];
 
 export default function AboutPage() {
   return (
@@ -45,6 +60,34 @@ export default function AboutPage() {
           />
           <RecordRow title="Diaspora" subtitle="Mentor, invest and connect." />
         </RecordList>
+      </Section>
+      <Section
+        tone="white"
+        className="grid items-start gap-10 lg:grid-cols-[1fr_1.37fr] lg:gap-16"
+      >
+        <div>
+          <h2 className={heading}>Our sponsors</h2>
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed">
+            We thank our sponsors for supporting OGONI HR HUB and the people of
+            Khana, Gokana, Tai and Eleme.
+          </p>
+        </div>
+        <ul className="grid gap-8 sm:grid-cols-2">
+          {sponsors.map(({ name, title, photo }) => (
+            <li key={name}>
+              <Photo
+                label={`Photo: ${name}`}
+                className="aspect-[4/5]"
+                imgClassName="object-top"
+                src={photo}
+              />
+              <h3 className="mt-4 font-display text-2xl font-semibold text-forest">
+                {name}
+              </h3>
+              <p className="text-muted">{title}</p>
+            </li>
+          ))}
+        </ul>
       </Section>
     </>
   );

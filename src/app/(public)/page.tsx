@@ -90,7 +90,11 @@ export default async function HomePage() {
             className="row-span-2"
             src="/photos/kabiur-rahman-riyad-ozD1yMPFwXE-unsplash.jpg"
           />
-          <Photo label="Photo: young graduate" imgClassName="object-top!" src="/photos/1004265471.png" />
+          <Photo
+            label="Photo: young graduate"
+            imgClassName="object-top!"
+            src="/photos/1004265471.png"
+          />
           <Photo
             label="Photo: market entrepreneur"
             src="/photos/1004184982.jpg"
