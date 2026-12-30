@@ -2,6 +2,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Field, TextArea } from "@/components/ui/field";
 import { QueryState } from "@/components/ui/query-state";
@@ -50,7 +51,12 @@ function Form() {
   });
   const save = useCreateBusiness();
   const submit = handleSubmit((v) =>
-    save.mutate(v, { onSuccess: () => router.push("/dashboard/entrepreneur") }),
+    save.mutate(v, {
+      onSuccess: () => {
+        toast.success("Business added. An officer will check it.");
+        router.push("/dashboard/entrepreneur");
+      },
+    }),
   );
   return (
     <StepForm

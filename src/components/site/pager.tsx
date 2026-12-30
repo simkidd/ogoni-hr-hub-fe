@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkSpinner } from "@/components/ui/spinner";
 import type { PageMeta } from "@/lib/api-response";
 import { textLink } from "./section";
 
@@ -23,6 +24,7 @@ export function Pager({
       {meta.page > 1 ? (
         <Link href={href(meta.page - 1)} className={textLink}>
           Previous
+          <LinkSpinner />
         </Link>
       ) : (
         <span />
@@ -33,6 +35,7 @@ export function Pager({
       {meta.page < meta.totalPages ? (
         <Link href={href(meta.page + 1)} className={textLink}>
           Next
+          <LinkSpinner />
         </Link>
       ) : (
         <span />

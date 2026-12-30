@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { LinkSpinner } from '@/components/ui/spinner';
 import { Field } from '@/components/ui/field';
+import { PasswordField } from '@/components/ui/password-field';
 import { useRegister } from '@/hooks/mutations/use-auth';
 import { firstStepFor } from '@/lib/roles';
 import { accountTypes } from '@/lib/api/auth.api';
@@ -34,12 +36,12 @@ export function RegisterForm() {
       <Field label="Full name" autoComplete="name" error={errors.fullName?.message} {...register('fullName')} />
       <Field label="Phone number" type="tel" autoComplete="tel" error={errors.phone?.message} {...register('phone')} />
       <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-      <Field label="Password" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-      <Field label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
+      <PasswordField label="Password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+      <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
       {signup.error && <p role="alert" className="text-red-700">{signup.error.message}</p>}
       {signup.isSuccess
-        ? <p role="status" className="bg-mint p-3">Account created. <Link className="underline" href={firstStepFor(signup.variables.accountType)}>Continue</Link></p>
-        : <Button disabled={signup.isPending}>{signup.isPending ? 'Creating…' : 'Create account'}</Button>}
+        ? <p role="status" className="bg-mint p-3">Account created. <Link className="underline" href={firstStepFor(signup.variables.accountType)}>Continue<LinkSpinner /></Link></p>
+        : <Button pending={signup.isPending}>{signup.isPending ? 'Creating…' : 'Create account'}</Button>}
       <p>Already have an account? <Link href="/login" className="font-semibold text-forest underline underline-offset-4">Log in</Link></p>
     </form>
   );

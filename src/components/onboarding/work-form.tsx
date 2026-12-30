@@ -1,6 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { ButtonLink } from "@/components/ui/button";
@@ -71,7 +72,10 @@ function Form({ profile: { work, skills } }: { profile: MyProfile }) {
   const save = useSaveWork();
   const submit = handleSubmit((v) =>
     save.mutate(v, {
-      onSuccess: () => router.push(homeForRoles(user?.roles ?? [])),
+      onSuccess: () => {
+        toast.success("Your profile is saved.");
+        router.push(homeForRoles(user?.roles ?? []));
+      },
     }),
   );
   return (

@@ -1,13 +1,14 @@
 import type { ComponentProps } from "react";
 
-const control = "w-full rounded border bg-white px-3 font-normal";
+export const control = "w-full rounded border bg-white px-3 font-normal";
+export const controlBorder = (error?: string) => (error ? "border-red-700" : "border-[#aeb7ae]");
 type Labelled = { label: string; error?: string };
 
 export function Field({ label, error, ...props }: ComponentProps<"input"> & Labelled) {
   return (
     <label className="grid gap-1.5 text-sm font-semibold">
       {label}
-      <input className={`${control} min-h-12 ${error ? "border-red-700" : "border-[#aeb7ae]"}`} aria-invalid={!!error} {...props} />
+      <input className={`${control} min-h-12 ${controlBorder(error)}`} aria-invalid={!!error} {...props} />
       {error && <span role="alert" className="font-normal text-red-700">{error}</span>}
     </label>
   );
@@ -17,7 +18,7 @@ export function Select({ label, error, children, ...props }: ComponentProps<"sel
   return (
     <label className="grid gap-1.5 text-sm font-semibold">
       {label}
-      <select className={`${control} min-h-12 ${error ? "border-red-700" : "border-[#aeb7ae]"}`} aria-invalid={!!error} {...props}>{children}</select>
+      <select className={`${control} min-h-12 ${controlBorder(error)}`} aria-invalid={!!error} {...props}>{children}</select>
       {error && <span role="alert" className="font-normal text-red-700">{error}</span>}
     </label>
   );
@@ -27,7 +28,7 @@ export function TextArea({ label, error, ...props }: ComponentProps<"textarea"> 
   return (
     <label className="grid gap-1.5 text-sm font-semibold">
       {label}
-      <textarea rows={4} className={`${control} py-2 ${error ? "border-red-700" : "border-[#aeb7ae]"}`} aria-invalid={!!error} {...props} />
+      <textarea rows={4} className={`${control} py-2 ${controlBorder(error)}`} aria-invalid={!!error} {...props} />
       {error && <span role="alert" className="font-normal text-red-700">{error}</span>}
     </label>
   );

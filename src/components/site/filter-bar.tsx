@@ -1,7 +1,8 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { startTransition, useOptimistic } from "react";
+import { useOptimistic, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface Filter { name: string; label: string; value: string; options: { value: string; label: string }[] }
 
@@ -9,6 +10,7 @@ export interface Filter { name: string; label: string; value: string; options: {
 export function FilterBar({ search, filters, keep }: { search?: { label: string; value: string }; filters: Filter[]; keep?: Record<string, string> }) {
   const router = useRouter();
   const path = usePathname();
+  const [updating, startTransition] = useTransition();
   const current = Object.fromEntries([["q", search?.value ?? ""], ...filters.map((f) => [f.name, f.value])]);
   const [values, setValues] = useOptimistic<Record<string, string>>(current);
 
@@ -22,7 +24,7 @@ export function FilterBar({ search, filters, keep }: { search?: { label: string;
   }
 
   return (
-    <div className="mb-8 grid gap-3">
+    <div className="relative mb-8 grid gap-3">
       {search && (
         <form role="search" className="flex gap-3" onSubmit={(e) => { e.preventDefault(); apply({ q: String(new FormData(e.currentTarget).get("q") ?? "").trim() }); }}>
           <input key={search.value} name="q" type="search" defaultValue={search.value} aria-label={search.label} placeholder={search.label} className="min-h-14 w-full min-w-0 rounded border-2 border-forest bg-white px-4" />
@@ -37,6 +39,8 @@ export function FilterBar({ search, filters, keep }: { search?: { label: string;
           </select>
         ))}
       </div>
+      {/* Sits in the space below, so the results do not jump. */}
+      <p role="status" className="absolute top-full mt-1.5 flex items-center gap-2 text-sm text-muted">{updating && <><Spinner />Updating…</>}</p>
     </div>
   );
 }

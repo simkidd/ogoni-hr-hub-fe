@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import { LinkSpinner, Spinner } from "./spinner";
 
 const variants = {
   primary: "bg-gold text-ink hover:bg-[#c99a37]",
@@ -12,10 +13,16 @@ type Variant = { variant?: keyof typeof variants };
 const classes = (variant: keyof typeof variants, className: string) =>
   `inline-flex min-h-12 items-center justify-center rounded px-6 py-2 text-center text-[15px] font-semibold transition-colors ${variants[variant]} ${className}`;
 
-export function Button({ variant = "primary", className = "", ...props }: ComponentProps<"button"> & Variant) {
-  return <button className={classes(variant, className)} {...props} />;
+/** `pending` shows a spinner and stops a second click. */
+export function Button({ variant = "primary", className = "", pending = false, disabled, children, ...props }: ComponentProps<"button"> & Variant & { pending?: boolean }) {
+  return (
+    <button className={classes(variant, className)} disabled={disabled || pending} aria-busy={pending || undefined} {...props}>
+      {pending && <Spinner className="mr-2 size-4" />}
+      {children}
+    </button>
+  );
 }
 
-export function ButtonLink({ variant = "primary", className = "", ...props }: ComponentProps<typeof Link> & Variant) {
-  return <Link className={classes(variant, className)} {...props} />;
+export function ButtonLink({ variant = "primary", className = "", children, ...props }: ComponentProps<typeof Link> & Variant) {
+  return <Link className={classes(variant, className)} {...props}>{children}<LinkSpinner /></Link>;
 }

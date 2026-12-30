@@ -1,0 +1,25 @@
+export interface DemoLogins {
+  password: string;
+  accounts: { label: string; email: string }[];
+}
+
+const members = [
+  { label: "Artisan", email: "barile.nwinee@example.com" },
+  { label: "Professional", email: "ledee.kpugita@example.com" },
+  { label: "Entrepreneur", email: "sira.lekia@example.com" },
+  { label: "Employer", email: "comfort.bagia@example.com" },
+  { label: "Diaspora", email: "dorathy.mbari@example.com" },
+];
+const staff = [
+  { label: "Admin", email: "naomi.teela@example.com" },
+  { label: "Registration officer", email: "tanee.bari@example.com" },
+  { label: "Verification officer", email: "samuel.kote@example.com" },
+  { label: "Funding reviewer", email: "ruth.beete@example.com" },
+];
+
+/** Server only. The accounts made by the backend's demo seed. Never available in a production build. */
+export function demoLogins(forStaff: boolean): DemoLogins | undefined {
+  const password = process.env.DEMO_PASSWORD;
+  if (process.env.NODE_ENV !== "development" || !password) return undefined;
+  return { password, accounts: forStaff ? staff : members };
+}

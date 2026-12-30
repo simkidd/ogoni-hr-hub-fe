@@ -54,7 +54,7 @@ export function StepForm({
       )}
       <div className="flex flex-wrap gap-3">
         {back}
-        <Button disabled={pending}>{pending ? "Saving…" : submitLabel}</Button>
+        <Button pending={pending}>{pending ? "Saving…" : submitLabel}</Button>
       </div>
     </form>
   );

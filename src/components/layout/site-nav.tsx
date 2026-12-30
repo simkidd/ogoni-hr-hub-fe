@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { LinkSpinner } from "@/components/ui/spinner";
 
 const links = [["Home", "/"], ["About Us", "/about"], ["Find Talent", "/talent"], ["Businesses", "/businesses"], ["Jobs & Opportunities", "/jobs"], ["Grants & Funding", "/funding"], ["Contact", "/contact"]] as const;
 
@@ -13,14 +14,14 @@ export function SiteNav() {
 
   const items = links.map(([label, href]) => {
     const active = href === "/" ? path === "/" : path.startsWith(href);
-    return <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`py-2 hover:text-forest hover:underline ${active ? "font-semibold text-forest" : ""}`}>{label}</Link>;
+    return <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={`py-2 hover:text-forest hover:underline ${active ? "font-semibold text-forest" : ""}`}>{label}<LinkSpinner /></Link>;
   });
 
   return (
     <>
       <nav aria-label="Main" className="hidden gap-[18px] text-sm xl:flex">{items}</nav>
       <div className="hidden items-center gap-3 xl:flex">
-        <Link href="/login" className="text-forest underline underline-offset-2">Sign In</Link>
+        <Link href="/login" className="text-forest underline underline-offset-2">Sign In<LinkSpinner /></Link>
         <ButtonLink href="/register">Register Now</ButtonLink>
       </div>
       <button type="button" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)} className="min-h-12 rounded border border-forest px-6 text-[15px] font-semibold text-forest xl:hidden">{open ? "Close" : "Menu"}</button>

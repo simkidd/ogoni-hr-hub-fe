@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, TextArea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
@@ -7,7 +8,10 @@ import { QueryState } from "@/components/ui/query-state";
 import { useReviewVerification } from "@/hooks/mutations/use-review-verification";
 import { useVerifications } from "@/hooks/queries/use-verifications";
 import { formatDate, joined, placeOf } from "@/lib/format";
-import type { ReviewOutcome, VerificationItem } from "@/interfaces/verification.interface";
+import type {
+  ReviewOutcome,
+  VerificationItem,
+} from "@/interfaces/verification.interface";
 import { outcomes } from "@/lib/api/verification.api";
 
 const kinds = { person: "Person", business: "Business", employer: "Employer" };
@@ -140,7 +144,12 @@ function ReviewForm({
             status,
             note: String(new FormData(e.currentTarget).get("note") ?? ""),
           },
-          { onSuccess: onDone },
+          {
+            onSuccess: () => {
+              toast.success(`Decision saved for ${item.name}.`);
+              onDone();
+            },
+          },
         );
       }}
     >
@@ -168,7 +177,7 @@ function ReviewForm({
           {review.error.message}
         </p>
       )}
-      <Button variant="forest" disabled={review.isPending}>
+      <Button variant="forest" pending={review.isPending}>
         {review.isPending ? "Saving…" : "Save decision"}
       </Button>
     </form>

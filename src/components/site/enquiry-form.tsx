@@ -22,7 +22,7 @@ export function EnquiryForm({ target }: { target: EnquiryTarget }) {
       <Field label="Your name" autoComplete="name" error={errors.name?.message} {...register("name")} />
       <Field label="Your email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
       <TextArea label="Your enquiry" maxLength={1000} error={errors.message?.message} {...register("message")} />
-      <Button variant="forest" disabled={send.isPending}>{send.isPending ? "Sending…" : "Send enquiry"}</Button>
+      <Button variant="forest" pending={send.isPending}>{send.isPending ? "Sending…" : "Send enquiry"}</Button>
       <p role="status" className="text-sm text-muted empty:hidden">{send.isSuccess ? "Enquiry sent. The reply will come to your email." : ""}</p>
       {send.error && <p role="alert" className="text-sm text-red-700">{send.error.message}</p>}
     </form>

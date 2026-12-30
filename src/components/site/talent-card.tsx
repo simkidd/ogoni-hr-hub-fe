@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkSpinner } from "@/components/ui/spinner";
 import { joined, placeOf } from "@/lib/format";
 import type { Talent } from "@/interfaces/talent.interface";
 import type { Verification } from "@/interfaces/verification.interface";
@@ -15,7 +16,7 @@ export function TalentCard({ person }: { person: Talent }) {
     <li className="group relative">
       <Photo label={`Portrait: ${name}`} className="aspect-[4/5]" />
       <h3 className="mt-3 font-display text-[19px] font-semibold tracking-[-0.01em]">
-        <Link href={`/talent/${person.id}`} className="group-hover:text-forest group-hover:underline after:absolute after:inset-0">{name}</Link>
+        <Link href={`/talent/${person.id}`} className="group-hover:text-forest group-hover:underline after:absolute after:inset-0">{name}<LinkSpinner /></Link>
       </h3>
       <p className="mt-1 text-sm">{joined(", ", person.occupation, placeOf(person))}</p>
       <p className="mt-1 text-sm text-muted">{person.skills.slice(0, 2).join(", ")}</p>

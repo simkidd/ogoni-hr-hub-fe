@@ -19,7 +19,8 @@ export function MemberButton({
       <Button
         type="button"
         className="w-full"
-        disabled={isPending || isSuccess}
+        pending={isPending}
+        disabled={isSuccess}
         onClick={() => mutate()}
         {...props}
       >

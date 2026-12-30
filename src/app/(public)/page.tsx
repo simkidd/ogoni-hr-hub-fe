@@ -5,6 +5,7 @@ import { RecordList, RecordRow } from "@/components/site/record-list";
 import { container, heading, Section, SectionHeading } from "@/components/site/section";
 import { TalentCard } from "@/components/site/talent-card";
 import { ButtonLink } from "@/components/ui/button";
+import { LinkSpinner } from "@/components/ui/spinner";
 import { formatNumber, jobDeadline, jobTypes, joined, placeOf } from "@/lib/format";
 import { publicApi } from "@/lib/public-api";
 import type { Business } from "@/interfaces/business.interface";
@@ -81,7 +82,7 @@ export default async function HomePage() {
           {communities.map((c) => (
             <li key={c.lga}>
               <Link href={`/talent?lga=${c.lga}`} className={`group flex min-h-[220px] flex-col justify-between p-6 lg:min-h-[348px] ${c.style}`}>
-                <span className="font-display text-4xl font-semibold tracking-[-0.02em]">{c.lga}</span>
+                <span className="font-display text-4xl font-semibold tracking-[-0.02em]">{c.lga}<LinkSpinner /></span>
                 <span className="max-w-[190px] group-hover:underline">Explore {c.town} and surrounding communities</span>
               </Link>
             </li>
