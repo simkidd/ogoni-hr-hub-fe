@@ -16,6 +16,17 @@
   --color-line: #e2e6df;
 }
 @layer base {
+  /* Keeps what gets focus on public pages out from under the sticky header. */
+  #content,
+  #content :is(a, button, input, select, textarea) {
+    scroll-margin-top: 6rem;
+  }
+  /* The page behind the open phone menu does not scroll. */
+  @media (width < 64rem) {
+    html:has(#mobile-menu) {
+      overflow: hidden;
+    }
+  }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
