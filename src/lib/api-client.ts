@@ -54,4 +54,8 @@ export const api = {
     (await apiClient.post<ApiResponse<T>>(url, body)).data.data,
   put: async <T>(url: string, body: object) =>
     (await apiClient.put<ApiResponse<T>>(url, body)).data.data,
+  patch: async <T>(url: string, body: object) =>
+    (await apiClient.patch<ApiResponse<T>>(url, body)).data.data,
+  delete: async <T>(url: string) =>
+    (await apiClient.delete<ApiResponse<T>>(url)).data.data,
 };

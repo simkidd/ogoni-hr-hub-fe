@@ -26,9 +26,12 @@ const rules: [path: string, roles: Role[] | "ANY"][] = [
   ["/onboarding", "ANY"],
 ];
 
+const ruleFor = (path: string) =>
+  rules.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
+
+export const needsSignIn = (path: string) => !!ruleFor(path);
+
 export function canOpen(roles: Role[], path: string): boolean {
-  const allowed = rules.find(
-    ([prefix]) => path === prefix || path.startsWith(`${prefix}/`),
-  )?.[1];
+  const allowed = ruleFor(path)?.[1];
   return allowed === "ANY" || !!allowed?.some((role) => roles.includes(role));
 }

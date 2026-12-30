@@ -17,9 +17,12 @@ const staff = [
   { label: "Funding reviewer", email: "ruth.beete@example.com" },
 ];
 
-/** Server only. The accounts made by the backend's demo seed. Never available in a production build. */
+/**
+ * Server only. The accounts made by the backend's demo seed, shown when SHOW_DEMO_LOGINS is "true".
+ * Whoever can open the login page then gets the password, for the admin account too.
+ */
 export function demoLogins(forStaff: boolean): DemoLogins | undefined {
   const password = process.env.DEMO_PASSWORD;
-  if (process.env.NODE_ENV !== "development" || !password) return undefined;
+  if (process.env.SHOW_DEMO_LOGINS !== "true" || !password) return undefined;
   return { password, accounts: forStaff ? staff : members };
 }
