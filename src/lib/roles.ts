@@ -1,0 +1,59 @@
+export type Role =
+  | "ARTISAN"
+  | "PROFESSIONAL"
+  | "ENTREPRENEUR"
+  | "EMPLOYER"
+  | "DIASPORA"
+  | "REGISTRATION_OFFICER"
+  | "VERIFICATION_OFFICER"
+  | "FUNDING_REVIEWER"
+  | "ADMIN";
+
+/** Staff share the admin dashboard and its login. Each sees only the sections in `lib/access.ts`. */
+export const staffLabels: Partial<Record<Role, string>> = {
+  ADMIN: "Administrator",
+  REGISTRATION_OFFICER: "Registration officer",
+  VERIFICATION_OFFICER: "Verification officer",
+  FUNDING_REVIEWER: "Funding reviewer",
+};
+export const isStaff = (roles: Role[]) =>
+  roles.some((role) => role in staffLabels);
+export const STAFF_LOGIN = "/admin/login";
+export const loginFor = (roles: Role[]) =>
+  isStaff(roles) ? STAFF_LOGIN : "/login";
+
+// First match wins for people with several roles.
+const homes: [Role, string][] = [
+  ["ADMIN", "/admin"],
+  ["REGISTRATION_OFFICER", "/admin/centre"],
+  ["VERIFICATION_OFFICER", "/admin/verify"],
+  ["FUNDING_REVIEWER", "/admin/applications"],
+  ["EMPLOYER", "/employer"],
+  ["ENTREPRENEUR", "/dashboard/entrepreneur"],
+  ["PROFESSIONAL", "/dashboard/professional"],
+  ["ARTISAN", "/dashboard/artisan"],
+  ["DIASPORA", "/dashboard/diaspora"],
+];
+
+export const homeForRoles = (roles: Role[]) =>
+  homes.find(([role]) => roles.includes(role))?.[1] ?? "/";
+
+/** Where a new account goes first. Employers and diaspora members have no onboarding steps yet. */
+export const firstStepFor = (role: Role) =>
+  role === "ENTREPRENEUR"
+    ? "/onboarding/entrepreneur"
+    : role === "ARTISAN" || role === "PROFESSIONAL"
+      ? "/onboarding/personal"
+      : homeForRoles([role]);
+
+/** The `next` path from a login URL, only if it stays on this site. */
+export function safeNextPath(
+  next: string | null,
+  origin: string,
+): string | null {
+  if (!next?.startsWith("/") || !URL.canParse(next, origin)) return null;
+  const url = new URL(next, origin);
+  return url.origin === origin && !url.pathname.startsWith("//")
+    ? url.pathname + url.search
+    : null;
+}

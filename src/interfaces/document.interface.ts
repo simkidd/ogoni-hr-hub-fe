@@ -1,0 +1,8 @@
+export type DocumentType =
+  | "NATIONAL_ID"
+  | "CERTIFICATE"
+  | "BUSINESS_PROPOSAL"
+  | "PROOF_OF_BUSINESS"
+  | "EQUIPMENT_QUOTE"
+  | "SALES_RECORDS"
+  | "OTHER";

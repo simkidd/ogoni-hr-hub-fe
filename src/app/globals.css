@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+}
+@theme {
+  --color-forest: #145c3a;
+  --color-ink: #202a25;
+  --color-gold: #d5a746;
+  --color-paper: #f7f8f5;
+  --color-sage: #e9eee8;
+  --color-mist: #dbe3dc;
+  --color-rule: #cfd6d0;
+  --color-muted: #55605a;
+  --color-mint: #dcf3e4;
+  --color-line: #e2e6df;
+}
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+}
+@utility stripes {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-forest) 0 14px,
+    var(--color-gold) 14px 28px
+  );
+}
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-forest);
+  outline-offset: 2px;
+}
+.on-dark :is(a, button):focus-visible {
+  outline-color: #fff;
+}
+button:disabled {
+  opacity: 0.6;
+}
+
+/* Signed-in screens that have not been redesigned yet. Remove when they are. */
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.table-grid {
+  overflow-x: auto;
+}
+@media (max-width: 800px) {
+  .stack-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .table-grid {
+    grid-auto-columns: minmax(130px, 1fr);
+  }
+  .page {
+    padding: 20px 14px;
+  }
+  .page h1 {
+    font-size: 34px !important;
+  }
+}
