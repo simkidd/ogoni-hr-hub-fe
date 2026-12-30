@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryProvider } from "@/providers/query-provider";
 import "./globals.css";
@@ -33,6 +34,11 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <NextTopLoader
+          color="var(--color-gold)"
+          shadow={false}
+          showSpinner={false}
+        />
         <QueryProvider>{children}</QueryProvider>
         <Toaster />
       </body>
