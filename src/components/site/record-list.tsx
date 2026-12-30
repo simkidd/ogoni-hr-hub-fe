@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LinkSpinner } from "@/components/ui/spinner";
 import { textLink } from "./section";
 
 export const RecordList = ({ children }: { children: React.ReactNode }) => <ul className="divide-y divide-rule border-t border-rule">{children}</ul>;
@@ -14,7 +13,7 @@ export function RecordRow({ title, subtitle, detail, href, linkLabel }: RecordRo
         <p className="mt-0.5 text-sm text-muted">{subtitle}</p>
       </div>
       {detail && <p className="text-sm">{detail}</p>}
-      {href && <Link href={href} aria-label={`${linkLabel}: ${title}`} className={textLink}>{linkLabel}<LinkSpinner /></Link>}
+      {href && <Link href={href} aria-label={`${linkLabel}: ${title}`} className={textLink}>{linkLabel}</Link>}
     </li>
   );
 }
@@ -37,7 +36,7 @@ export function NoResults({ hint, clearHref }: { hint: string; clearHref: string
     <div className="border-t border-rule py-8">
       <h2 className="font-display text-2xl font-semibold">Nothing that fits yet?</h2>
       <p className="mt-1 text-muted">{hint}</p>
-      <Link href={clearHref} className={`${textLink} mt-4 inline-block`}>Clear filters<LinkSpinner /></Link>
+      <Link href={clearHref} className={`${textLink} mt-4 inline-block`}>Clear filters</Link>
     </div>
   );
 }

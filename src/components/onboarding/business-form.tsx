@@ -66,7 +66,6 @@ function Form() {
       intro="An officer checks each new business. You can use your dashboard while you wait."
       submitLabel="Finish"
       pending={save.isPending || save.isSuccess}
-      error={save.error}
       onSubmit={submit}
     >
       <Field

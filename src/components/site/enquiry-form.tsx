@@ -1,6 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, TextArea } from "@/components/ui/field";
@@ -14,17 +15,15 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-export function EnquiryForm({ target }: { target: EnquiryTarget }) {
+export function EnquiryForm({ target, onSent }: { target: EnquiryTarget; onSent?: () => void }) {
   const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
   const send = useSendEnquiry();
   return (
-    <form noValidate className="grid gap-4" onSubmit={handleSubmit((v) => send.mutate({ ...v, ...target }, { onSuccess: () => reset() }))}>
+    <form noValidate className="grid gap-4" onSubmit={handleSubmit((v) => send.mutate({ ...v, ...target }, { onSuccess: () => { toast.success("Enquiry sent. The reply will come to your email."); reset(); onSent?.(); } }))}>
       <Field label="Your name" autoComplete="name" error={errors.name?.message} {...register("name")} />
       <Field label="Your email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
       <TextArea label="Your enquiry" maxLength={1000} error={errors.message?.message} {...register("message")} />
       <Button variant="forest" pending={send.isPending}>{send.isPending ? "Sending…" : "Send enquiry"}</Button>
-      <p role="status" className="text-sm text-muted empty:hidden">{send.isSuccess ? "Enquiry sent. The reply will come to your email." : ""}</p>
-      {send.error && <p role="alert" className="text-sm text-red-700">{send.error.message}</p>}
     </form>
   );
 }

@@ -86,7 +86,6 @@ function Form({ profile: { work, skills } }: { profile: MyProfile }) {
       intro="Add what you can now. You can come back and change it later."
       submitLabel="Finish"
       pending={save.isPending || save.isSuccess}
-      error={save.error}
       back={
         <ButtonLink href="/onboarding/personal" variant="outline">
           Back

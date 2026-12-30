@@ -5,7 +5,6 @@ import { Pager } from "@/components/site/pager";
 import { Photo } from "@/components/site/photo";
 import { NoResults } from "@/components/site/record-list";
 import { PageBanner, Section, textLink } from "@/components/site/section";
-import { LinkSpinner } from "@/components/ui/spinner";
 import { joined, placeOf } from "@/lib/format";
 import { publicApi } from "@/lib/public-api";
 import { asOptions, readPage, readParam, type SearchParams } from "@/lib/search-params";
@@ -48,7 +47,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: S
                 <div>
                   <h2 className="font-display text-[21px] font-semibold tracking-[-0.01em]">{b.name}</h2>
                   <p className="mt-0.5 text-muted">{joined(", ", b.category, placeOf(b))}</p>
-                  <Link href={`/businesses/${b.id}`} aria-label={`View business: ${b.name}`} className={`${textLink} mt-1 inline-block`}>View business<LinkSpinner /></Link>
+                  <Link href={`/businesses/${b.id}`} aria-label={`View business: ${b.name}`} className={`${textLink} mt-1 inline-block`}>View business</Link>
                 </div>
               </li>
             ))}

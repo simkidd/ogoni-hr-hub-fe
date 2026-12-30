@@ -172,11 +172,6 @@ function ReviewForm({
           maxLength={1000}
         />
       )}
-      {review.error && (
-        <p role="alert" className="text-sm text-red-700">
-          {review.error.message}
-        </p>
-      )}
       <Button variant="forest" pending={review.isPending}>
         {review.isPending ? "Saving…" : "Save decision"}
       </Button>

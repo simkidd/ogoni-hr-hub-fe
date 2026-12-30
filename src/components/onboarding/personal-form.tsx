@@ -2,6 +2,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Field, Select } from "@/components/ui/field";
 import { QueryState } from "@/components/ui/query-state";
@@ -47,7 +48,10 @@ function Form({ profile }: { profile: MyProfile }) {
   const save = useSavePersonal();
   const submit = handleSubmit((v) =>
     save.mutate(v, {
-      onSuccess: () => router.push("/onboarding/professional"),
+      onSuccess: () => {
+        toast.success("Personal information saved.");
+        router.push("/onboarding/professional");
+      },
     }),
   );
   return (
@@ -57,7 +61,6 @@ function Form({ profile }: { profile: MyProfile }) {
       title="Personal information"
       intro="Your phone number and email are never shown on public pages."
       pending={save.isPending || save.isSuccess}
-      error={save.error}
       onSubmit={submit}
     >
       <Field label="Full name" value={profile.fullName} readOnly />

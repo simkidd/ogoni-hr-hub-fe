@@ -1,10 +1,11 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { LinkSpinner } from '@/components/ui/spinner';
 import { Field } from '@/components/ui/field';
 import { PasswordField } from '@/components/ui/password-field';
 import { useRegister } from '@/hooks/mutations/use-auth';
@@ -23,8 +24,15 @@ type Values = z.infer<typeof schema>;
 
 export function RegisterForm() {
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { accountType: 'PROFESSIONAL' } });
+  const router = useRouter();
   const signup = useRegister();
-  const submit = handleSubmit(({ confirmPassword: _, ...input }) => signup.mutate(input));
+  const busy = signup.isPending || signup.isSuccess; // stays busy until the next page opens
+  const submit = handleSubmit(({ confirmPassword: _, ...input }) => signup.mutate(input, {
+    onSuccess: () => {
+      toast.success('Account created.');
+      router.push(firstStepFor(input.accountType));
+    },
+  }));
   return (
     <form noValidate onSubmit={submit} className="mx-auto grid w-full max-w-lg gap-4">
       <h1 className="font-display text-4xl font-bold tracking-[-0.03em]">Create account</h1>
@@ -38,10 +46,7 @@ export function RegisterForm() {
       <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
       <PasswordField label="Password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
       <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
-      {signup.error && <p role="alert" className="text-red-700">{signup.error.message}</p>}
-      {signup.isSuccess
-        ? <p role="status" className="bg-mint p-3">Account created. <Link className="underline" href={firstStepFor(signup.variables.accountType)}>Continue<LinkSpinner /></Link></p>
-        : <Button pending={signup.isPending}>{signup.isPending ? 'Creating…' : 'Create account'}</Button>}
+      <Button pending={busy}>{busy ? 'Creating…' : 'Create account'}</Button>
       <p>Already have an account? <Link href="/login" className="font-semibold text-forest underline underline-offset-4">Log in</Link></p>
     </form>
   );

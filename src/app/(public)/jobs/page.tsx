@@ -5,7 +5,6 @@ import { Pager } from "@/components/site/pager";
 import { NoResults, RecordList, RecordRow } from "@/components/site/record-list";
 import { detailGrid, PageBanner, Section } from "@/components/site/section";
 import { ButtonLink } from "@/components/ui/button";
-import { LinkSpinner } from "@/components/ui/spinner";
 import { jobDeadline, jobTypes } from "@/lib/format";
 import { publicApi } from "@/lib/public-api";
 import { asOptions, readPage, readParam, type SearchParams } from "@/lib/search-params";
@@ -70,7 +69,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
               {categoryLinks.map(({ name, href, count }) => (
                 <li key={name}>
                   <Link href={href} scroll={false} aria-current={name === category ? "true" : undefined} className={`flex justify-between py-3 hover:text-forest hover:underline ${name === category ? "font-semibold text-forest" : ""}`}>
-                    <span>{name || "All categories"}<LinkSpinner /></span><strong>{count}</strong>
+                    {name || "All categories"}<strong>{count}</strong>
                   </Link>
                 </li>
               ))}

@@ -36,7 +36,7 @@ export function PasswordField({
         </button>
       </div>
       {error && (
-        <span role="alert" className="font-normal text-red-700">
+        <span role="alert" className="text-xs font-normal text-red-700">
           {error}
         </span>
       )}

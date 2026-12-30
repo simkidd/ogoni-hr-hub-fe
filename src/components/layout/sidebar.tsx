@@ -14,7 +14,7 @@ export function Sidebar({ roles }: { roles: Role[] }) {
   return (
     <div className="on-dark bg-ink text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
       <div className="flex min-h-16 items-center justify-between px-4 lg:px-6">
-        <Logo className="text-white" />
+        <Logo onDark />
         <button type="button" onClick={toggle} aria-expanded={open} aria-controls="section-menu" className="min-h-11 rounded border border-white px-4 text-sm font-semibold lg:hidden">{open ? "Close" : "Menu"}</button>
       </div>
       <nav id="section-menu" aria-label="Section" className={`${open ? "grid" : "hidden"} gap-0.5 px-1 pb-6 text-sm lg:grid lg:px-3`}>

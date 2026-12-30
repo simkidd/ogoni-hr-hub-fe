@@ -13,7 +13,8 @@ export const SaveButton = ({
   <MemberButton
     variant="outline"
     action={() => publicActionsApi.save(target)}
-    done="Saved."
+    message="Saved."
+    doneLabel="Saved"
   >
     {children}
   </MemberButton>

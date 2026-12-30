@@ -2,6 +2,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -32,7 +33,12 @@ export function LoginForm({
   const busy = login.isPending || login.isSuccess; // stays busy until the next page opens
   // Once signed in, proxy.ts sends a reload of this page to the right place.
   const submit = handleSubmit((v) =>
-    login.mutate(v, { onSuccess: () => window.location.reload() }),
+    login.mutate(v, {
+      onSuccess: () => {
+        toast.success("You are logged in. Opening your page…");
+        window.location.reload();
+      },
+    }),
   );
 
   return (
@@ -57,16 +63,6 @@ export function LoginForm({
         error={errors.password?.message}
         {...register("password")}
       />
-      {login.error && (
-        <p role="alert" className="text-red-700">
-          {login.error.message}
-        </p>
-      )}
-      {login.isSuccess && (
-        <p role="status" className="bg-mint p-3">
-          You are logged in. Opening your page…
-        </p>
-      )}
       <Button pending={busy}>
         {busy ? "Logging in…" : "Log in"}
       </Button>

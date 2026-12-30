@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import { LinkSpinner, Spinner } from "./spinner";
+import { LoaderCircle } from "lucide-react";
 
 const variants = {
   primary: "bg-gold text-ink hover:bg-[#c99a37]",
@@ -17,12 +17,12 @@ const classes = (variant: keyof typeof variants, className: string) =>
 export function Button({ variant = "primary", className = "", pending = false, disabled, children, ...props }: ComponentProps<"button"> & Variant & { pending?: boolean }) {
   return (
     <button className={classes(variant, className)} disabled={disabled || pending} aria-busy={pending || undefined} {...props}>
-      {pending && <Spinner className="mr-2 size-4" />}
+      {pending && <LoaderCircle aria-hidden className="mr-2 size-4 animate-spin motion-reduce:animate-none" />}
       {children}
     </button>
   );
 }
 
 export function ButtonLink({ variant = "primary", className = "", children, ...props }: ComponentProps<typeof Link> & Variant) {
-  return <Link className={classes(variant, className)} {...props}>{children}<LinkSpinner /></Link>;
+  return <Link className={classes(variant, className)} {...props}>{children}</Link>;
 }

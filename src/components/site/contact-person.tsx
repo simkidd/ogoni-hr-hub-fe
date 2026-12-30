@@ -21,7 +21,10 @@ export function ContactPerson({ id, name }: { id: string; name: string }) {
         onClose={() => setOpen(false)}
         title={`Contact ${name}`}
       >
-        <EnquiryForm target={{ recipientId: id }} />
+        <EnquiryForm
+          target={{ recipientId: id }}
+          onSent={() => setOpen(false)}
+        />
       </Modal>
     </>
   );

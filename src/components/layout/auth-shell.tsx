@@ -7,7 +7,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.2fr]">
       <aside className="on-dark hidden bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <div className="flex flex-1 flex-col justify-between p-12 xl:p-16">
-          <Logo className="text-white" />
+          <Logo onDark />
           <div>
             <p className="font-display text-4xl leading-[1.15] font-bold tracking-[-0.03em] xl:text-5xl">Your Skills.<br />Your Business.<br />Your Opportunity.<br />Your Future.</p>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-white/85">Connecting people, skills, businesses and opportunities across Khana, Gokana, Tai and Eleme.</p>

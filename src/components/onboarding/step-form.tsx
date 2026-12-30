@@ -7,7 +7,6 @@ export function StepForm({
   title,
   intro,
   pending,
-  error,
   back,
   submitLabel = "Continue",
   onSubmit,
@@ -18,7 +17,6 @@ export function StepForm({
   title: string;
   intro: string;
   pending: boolean;
-  error?: Error | null;
   back?: React.ReactNode;
   submitLabel?: string;
   onSubmit: React.FormEventHandler;
@@ -47,11 +45,6 @@ export function StepForm({
       <div className="grid items-start gap-5 border border-rule bg-white p-5 sm:grid-cols-2 sm:p-8">
         {children}
       </div>
-      {error && (
-        <p role="alert" className="text-red-700">
-          {error.message}
-        </p>
-      )}
       <div className="flex flex-wrap gap-3">
         {back}
         <Button pending={pending}>{pending ? "Saving…" : submitLabel}</Button>

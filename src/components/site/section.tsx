@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LinkSpinner } from "@/components/ui/spinner";
 
 const tones = { paper: "bg-paper", white: "bg-white", sage: "bg-sage", forest: "on-dark bg-forest text-white", ink: "on-dark bg-ink text-white" };
 export type Tone = keyof typeof tones;
@@ -21,7 +20,7 @@ export function SectionHeading({ title, href, linkLabel }: { title: string; href
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <h2 className={heading}>{title}</h2>
-      {href && <Link href={href} className={textLink}>{linkLabel}<LinkSpinner /></Link>}
+      {href && <Link href={href} className={textLink}>{linkLabel}</Link>}
     </div>
   );
 }

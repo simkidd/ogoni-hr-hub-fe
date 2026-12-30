@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { container } from "@/components/site/section";
+import { Logo } from "./logo";
 
 const columns = {
   Platform: [["Find Talent", "/talent"], ["Businesses", "/businesses"], ["Jobs & Opportunities", "/jobs"], ["Grants & Funding", "/funding"]],
@@ -12,7 +13,7 @@ export function SiteFooter() {
     <footer className="on-dark bg-ink text-white">
       <div className={`${container} grid gap-10 py-14 lg:grid-cols-[1.37fr_2fr]`}>
         <div>
-          <p className="font-display text-xl font-bold tracking-[-0.03em]">OGONI HR HUB</p>
+          <Logo onDark />
           <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-white/75">Connecting people, skills, businesses and opportunities across Khana, Gokana, Tai and Eleme.</p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
