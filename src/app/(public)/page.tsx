@@ -89,15 +89,19 @@ export default async function HomePage() {
             label="Photo: artisan at work"
             className="row-span-2"
             src="/photos/kabiur-rahman-riyad-ozD1yMPFwXE-unsplash.jpg"
+            sizes="(min-width: 1024px) 30vw, 60vw"
+            preload
           />
           <Photo
             label="Photo: young graduate"
             imgClassName="object-top!"
             src="/photos/1004265471.png"
+            sizes="(min-width: 1024px) 18vw, 40vw"
           />
           <Photo
             label="Photo: market entrepreneur"
             src="/photos/1004184982.jpg"
+            sizes="(min-width: 1024px) 18vw, 40vw"
           />
         </div>
       </section>

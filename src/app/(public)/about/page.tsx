@@ -12,16 +12,22 @@ import {
 export const metadata: Metadata = { title: "About Us" };
 
 // Without a `photo`, a labelled block shows in its place.
-const sponsors: { name: string; title?: string; photo?: string }[] = [
+const sponsors: {
+  name: string;
+  title?: string;
+  photo?: string;
+  quality?: 60 | 75 | 90;
+}[] = [
   {
     name: "Chief Lesi Maol",
     // title: "[Title or organisation]",
     photo: "/photos/img_2194.jpg",
   },
   {
-    name: "",
+    name: "Mr Elvis Ikoma",
     // title: "[Title or organisation]",
     photo: "/photos/1004265569.jpg",
+    quality: 60, // a detailed photo, so its file is large
   },
 ];
 
@@ -43,6 +49,7 @@ export default function AboutPage() {
             label="Photo: community members at a registration day"
             className="mt-8 aspect-[16/9]"
             src="/photos/1004265327.jpg"
+            sizes="(min-width: 1280px) 643px, (min-width: 1024px) 52vw, 100vw"
           />
         </div>
         <RecordList>
@@ -73,13 +80,15 @@ export default function AboutPage() {
           </p>
         </div>
         <ul className="grid gap-8 sm:grid-cols-2">
-          {sponsors.map(({ name, title, photo }) => (
+          {sponsors.map(({ name, title, photo, quality }) => (
             <li key={name}>
               <Photo
                 label={`Photo: ${name}`}
                 className="aspect-[4/5]"
                 imgClassName="object-top"
                 src={photo}
+                quality={quality}
+                sizes="(min-width: 1280px) 298px, (min-width: 1024px) 24vw, (min-width: 640px) 45vw, 70vw"
               />
               <h3 className="mt-4 font-display text-2xl font-semibold text-forest">
                 {name}
