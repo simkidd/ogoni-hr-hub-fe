@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth.store";
 import { needsSignIn } from "./access";
-import { API_BASE_URL } from "./api-config";
+import { BROWSER_API_URL } from "./api-config";
 import { toApiError } from "./api-error";
 import type { ApiResponse } from "./api-response";
 
@@ -19,7 +19,7 @@ async function requestToken(): Promise<string | null> {
   const before = useAuthStore.getState().accessToken;
   try {
     const res = await axios.post<ApiResponse<{ accessToken: string }>>(
-      `${API_BASE_URL}/auth/refresh`,
+      `${BROWSER_API_URL}/auth/refresh`,
       null,
       { withCredentials: true, timeout: 15_000 },
     );

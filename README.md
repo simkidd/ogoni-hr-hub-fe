@@ -10,7 +10,7 @@ Needs Node 20.19+.
 
 Checks: `npm run typecheck`, `npm run build`, `npm start`.
 
-`NEXT_PUBLIC_API_BASE_URL` is the backend address (public, never a secret).
+`NEXT_PUBLIC_API_BASE_URL` is the backend address (public, never a secret). The browser calls `/api/v1` on this site and `src/app/api/v1` passes it on, so sign-in works when the two are on different domains. `SESSION_COOKIE_SECRET` must match the backend.
 
 ## Screens
 Login, registration and sign-in checks call the API. Public pages, sign-up steps, enquiries, apply and save buttons, the entrepreneur dashboard and the admin verification page use live data. The other dashboards, the business profile editor, the funding application steps, application tracking and the other admin pages still show sample text, and most of their buttons do nothing yet. Photo boxes are placeholders.

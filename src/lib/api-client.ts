@@ -1,12 +1,12 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { useAuthStore } from "@/stores/auth.store";
-import { API_BASE_URL } from "./api-config";
+import { BROWSER_API_URL } from "./api-config";
 import { toApiError } from "./api-error";
 import type { ApiResponse, PageMeta } from "./api-response";
 import { refreshSession } from "./session";
 
 export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: BROWSER_API_URL,
   withCredentials: true, // sends the httpOnly refresh cookie
   timeout: 15_000,
 });
@@ -17,7 +17,25 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+const authPages = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify",
+  "/admin/login",
+  "/admin/forgot-password",
+  "/admin/reset-password",
+];
+
+/** Pages for signing in, for members and staff. `/admin/verify` is not one: officers review people there. */
+export const isAuthPage = (pathname: string) =>
+  authPages.some(
+    (page) => pathname === page || pathname.startsWith(`${page}/`),
+  );
+
 // When the access token has expired, refresh once and repeat the request.
+// Not on the sign-in pages: there a 401 is only an error to show.
 apiClient.interceptors.response.use(
   (r) => r,
   async (e) => {
@@ -30,6 +48,7 @@ apiClient.interceptors.response.use(
       e.response?.status === 401 &&
       config &&
       !config.retried &&
+      !isAuthPage(window.location.pathname) &&
       (config.url === "/auth/me" || !config.url?.startsWith("/auth/"));
     if (expired && (await refreshSession()))
       return apiClient({
