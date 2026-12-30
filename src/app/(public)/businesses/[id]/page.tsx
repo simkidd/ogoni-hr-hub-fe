@@ -4,6 +4,7 @@ import { EnquiryForm } from "@/components/site/enquiry-form";
 import { Photo } from "@/components/site/photo";
 import { FactList } from "@/components/site/record-list";
 import { detailGrid, Section, TextBlock } from "@/components/site/section";
+import { VerifiedBadge } from "@/components/site/verified-badge";
 import { placeOf, years } from "@/lib/format";
 import { publicApi } from "@/lib/public-api";
 import type { Business } from "@/interfaces/business.interface";
@@ -24,7 +25,7 @@ export default async function BusinessPage({ params }: Props) {
       <Section className={detailGrid}>
         <div className="grid gap-9">
           <div>
-            <h1 className="font-display text-4xl font-bold tracking-[-0.03em]">{business.name}</h1>
+            <h1 className="font-display text-4xl font-bold tracking-[-0.03em]">{business.name}<VerifiedBadge status={business.verification} className="size-8 align-[-4px]" /></h1>
             <p className="mt-2 text-[17px] leading-relaxed text-muted">{business.description}</p>
           </div>
           {business.products.length > 0 && <TextBlock title="Products and services">{business.products.join(", ")}.</TextBlock>}
@@ -34,7 +35,7 @@ export default async function BusinessPage({ params }: Props) {
           </div>
         </div>
         <aside className="grid gap-6">
-          <FactList facts={[["Status", business.verification === "VERIFIED" ? "Verified" : "Verification pending"], ["Operating", business.yearsOperating === null ? "Not given" : years(business.yearsOperating)], ["Team", business.employeeCount === null ? "Not given" : `${business.employeeCount} people`], ["Location", placeOf(business)]]} />
+          <FactList facts={[["Operating", business.yearsOperating === null ? "Not given" : years(business.yearsOperating)], ["Team", business.employeeCount === null ? "Not given" : `${business.employeeCount} people`], ["Location", placeOf(business)]]} />
           <EnquiryForm target={{ businessId: business.id }} />
         </aside>
       </Section>

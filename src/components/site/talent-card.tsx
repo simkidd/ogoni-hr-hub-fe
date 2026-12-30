@@ -1,9 +1,9 @@
-import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { joined, placeOf } from "@/lib/format";
 import type { Talent } from "@/interfaces/talent.interface";
 import type { Verification } from "@/interfaces/verification.interface";
 import { Photo } from "./photo";
+import { VerifiedBadge } from "./verified-badge";
 
 export const Verified = ({
   status,
@@ -32,13 +32,7 @@ export function TalentCard({ person }: { person: Talent }) {
         >
           {name}
         </Link>
-        {person.verification === "VERIFIED" && (
-          <BadgeCheck
-            role="img"
-            aria-label="Verified"
-            className="ml-1.5 inline size-5 fill-forest align-[-4px] text-white"
-          />
-        )}
+        <VerifiedBadge status={person.verification} />
       </h3>
       <p className="mt-1 text-sm">
         {joined(", ", person.occupation, placeOf(person))}
