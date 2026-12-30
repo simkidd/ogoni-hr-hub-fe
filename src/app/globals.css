@@ -14,6 +14,21 @@
   --color-muted: #55605a;
   --color-mint: #dcf3e4;
   --color-line: #e2e6df;
+  --animate-appear: appear 200ms 150ms both;
+  --animate-slide: slide 1.2s ease-in-out infinite;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 }
 @layer base {
   /* Keeps what gets focus on public pages out from under the sticky header. */
