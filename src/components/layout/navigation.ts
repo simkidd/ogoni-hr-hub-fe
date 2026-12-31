@@ -1,12 +1,6 @@
 // href null = planned: there is no screen for this section yet.
 export type NavItem = readonly [string, string | null];
 export const navigation: Record<string, NavItem[]> = {
-  pro: [
-    ["Dashboard", "/dashboard/professional"],
-    ["My CV", "/onboarding/professional"],
-    ["Jobs", "/jobs"],
-    ["Applications", "/applications/tracking"],
-  ],
   emp: [
     ["Dashboard", "/employer"],
     ["Find talent", "/employer/search"],

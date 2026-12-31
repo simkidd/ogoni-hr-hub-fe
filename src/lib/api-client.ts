@@ -42,8 +42,7 @@ apiClient.interceptors.response.use(
   async (e) => {
     const config = axios.isAxiosError(e)
       ? (e.config as
-          | (InternalAxiosRequestConfig & { retried?: boolean })
-          | undefined)
+          (InternalAxiosRequestConfig & { retried?: boolean }) | undefined)
       : undefined;
     const expired =
       axios.isAxiosError(e) &&
@@ -73,6 +72,10 @@ export const api = {
   },
   post: async <T>(url: string, body: object = {}) =>
     (await apiClient.post<ApiResponse<T>>(url, body)).data.data,
+  /** Sends a file. Slow phones need longer than other requests. */
+  upload: async <T>(url: string, form: FormData) =>
+    (await apiClient.post<ApiResponse<T>>(url, form, { timeout: 120_000 })).data
+      .data,
   put: async <T>(url: string, body: object) =>
     (await apiClient.put<ApiResponse<T>>(url, body)).data.data,
   patch: async <T>(url: string, body: object) =>

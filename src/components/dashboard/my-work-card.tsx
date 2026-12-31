@@ -1,27 +1,17 @@
 "use client";
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import type { z } from "zod";
-import {
-  workDefaults,
-  WorkFields,
-  workSchema,
-  type WorkValues,
-} from "@/components/onboarding/work-fields";
 import { FactList } from "@/components/site/record-list";
 import { textLink } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
-import { FormModal, ModalForm } from "@/components/ui/form-modal";
+import { FormModal } from "@/components/ui/form-modal";
 import { QueryState } from "@/components/ui/query-state";
-import { useSaveWork } from "@/hooks/mutations/use-save-profile";
 import { useProfile } from "@/hooks/queries/use-profile";
 import { jobTypes, years } from "@/lib/format";
 import type { MyProfile } from "@/interfaces/profile.interface";
 import { ContactDetails } from "./contact-details";
 import { Box, PageHead, Panel } from "./parts";
+import { EditWorkForm } from "./edit-work-form";
 import { PersonNotice } from "./verification-notice";
 import { isListed, ShareButton, WorkCard } from "./work-card";
 
@@ -53,7 +43,14 @@ export function MyWorkCard() {
         title="Edit work card"
         text="Your skills decide which jobs we show you."
       >
-        {profile.data && <CardForm profile={profile.data} onClose={close} />}
+        {profile.data && (
+          <EditWorkForm
+            profile={profile.data}
+            kind="trade"
+            savedText="Work card saved."
+            onClose={close}
+          />
+        )}
       </FormModal>
     </>
   );
@@ -170,50 +167,3 @@ const Text = ({
     </p>
   </section>
 );
-
-function CardForm({
-  profile,
-  onClose,
-}: {
-  profile: MyProfile;
-  onClose: () => void;
-}) {
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm<WorkValues, unknown, z.output<typeof workSchema>>({
-    resolver: zodResolver(workSchema),
-    defaultValues: workDefaults(profile),
-  });
-  const save = useSaveWork();
-  const { work } = profile;
-  const recheck =
-    profile.verification === "VERIFIED" &&
-    (watch("occupation").trim() !== (work?.occupation ?? "") ||
-      watch("certification").trim() !== (work?.certification ?? ""));
-  return (
-    <ModalForm
-      submitLabel="Save changes"
-      pending={save.isPending}
-      onCancel={onClose}
-      onSubmit={handleSubmit((v) =>
-        save.mutate(v, {
-          onSuccess: () => {
-            toast.success("Work card saved.");
-            onClose();
-          },
-        }),
-      )}
-    >
-      {recheck && (
-        <p className="rounded border border-gold bg-[#fdf6e6] px-4 py-3 text-[15px] sm:col-span-2">
-          An officer must check a new occupation or certificate, so your
-          verified badge goes away until then.
-        </p>
-      )}
-      <WorkFields register={register} errors={errors} kind="trade" />
-    </ModalForm>
-  );
-}

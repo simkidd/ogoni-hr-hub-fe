@@ -205,7 +205,7 @@ function MenuContent({
             <p className={`truncate ${look.quiet}`}>{caption}</p>
           </div>
         )}
-        <SignOutButton icon />
+        <SignOutButton look="icon" />
       </div>
     </>
   );

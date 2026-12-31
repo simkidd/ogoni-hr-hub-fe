@@ -30,7 +30,7 @@ const forPerson: Messages = {
   ],
   CHANGES_REQUESTED: [
     "An officer asked you to change something",
-    "Saving your work card sends it back to be checked.",
+    "Saving your changes sends your profile back to be checked.",
   ],
   REJECTED: [
     "Your profile was not approved",
@@ -98,15 +98,17 @@ export const BusinessNotice = ({
 export const PersonNotice = ({
   profile: { verification, work, lastReview },
   editHref,
+  editLabel = "Edit work card",
 }: {
   profile: MyProfile;
   editHref?: string;
+  editLabel?: string;
 }) =>
   work && (
     <Notice
       status={verification}
       messages={forPerson}
       note={lastReview?.note}
-      edit={editHref ? { href: editHref, label: "Edit work card" } : undefined}
+      edit={editHref ? { href: editHref, label: editLabel } : undefined}
     />
   );

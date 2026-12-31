@@ -1,3 +1,6 @@
+"use client";
+import { useEffect, useRef } from "react";
+
 /** Shows one kind of record at a time, with how many there are of each. */
 export function FilterTabs<Value extends string>({
   tabs,
@@ -8,8 +11,21 @@ export function FilterTabs<Value extends string>({
   value: Value;
   onChange: (value: Value) => void;
 }) {
+  const group = useRef<HTMLDivElement>(null);
+  // On phones the row scrolls sideways, so the chosen tab could be cut off. Again when the numbers arrive.
+  const counts = tabs.map((tab) => tab.count).join();
+  useEffect(() => {
+    const row = group.current;
+    const chosen = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (!row || !chosen) return;
+    const { left, right } = row.getBoundingClientRect();
+    const tab = chosen.getBoundingClientRect();
+    if (tab.right > right) row.scrollLeft += tab.right - right;
+    else if (tab.left < left) row.scrollLeft += tab.left - left;
+  }, [value, counts]);
   return (
     <div
+      ref={group}
       role="group"
       aria-label="Show"
       className="no-scrollbar flex gap-6 overflow-x-auto border-b border-rule"

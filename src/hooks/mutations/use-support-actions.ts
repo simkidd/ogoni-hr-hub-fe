@@ -24,3 +24,7 @@ export const useWithdrawScholarship = () =>
   useRefreshingMutation(scholarshipApi.withdraw, "scholarships");
 export const useAskMentor = () =>
   useRefreshingMutation(mentorshipApi.ask, "mentorship");
+export const useAnswerRequest = () =>
+  useRefreshingMutation(mentorshipApi.answer, "mentorship");
+export const useSaveMentorProfile = () =>
+  useRefreshingMutation(mentorshipApi.saveProfile, "mentorship");

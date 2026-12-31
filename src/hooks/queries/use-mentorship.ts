@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { mentorshipApi } from "@/lib/api/mentorship.api";
 
 export const useMentors = () =>
@@ -7,5 +7,19 @@ export const useMentors = () =>
     queryFn: mentorshipApi.mentors,
   });
 
+const requestsQuery = queryOptions({
+  queryKey: ["mentorship", "requests"],
+  queryFn: mentorshipApi.requests,
+});
+/** Requests this person sent. */
 export const useMentorRequests = () =>
-  useQuery({ queryKey: ["mentorship", "sent"], queryFn: mentorshipApi.sent });
+  useQuery({ ...requestsQuery, select: ({ sent }) => sent });
+/** Requests from people who want this person's advice. */
+export const useAdviceRequests = () =>
+  useQuery({ ...requestsQuery, select: ({ received }) => received });
+
+export const useMentorProfile = () =>
+  useQuery({
+    queryKey: ["mentorship", "profile"],
+    queryFn: mentorshipApi.profile,
+  });

@@ -2,6 +2,7 @@ import {
   Award,
   Bookmark,
   Briefcase,
+  FileUser,
   GraduationCap,
   IdCard,
   Landmark,
@@ -9,12 +10,13 @@ import {
   ListChecks,
   MessageSquare,
   Store,
+  Users,
 } from "lucide-react";
 import type { MenuItem } from "./sidebar";
 
 const entrepreneur = "/dashboard/entrepreneur";
 
-/** Phones show the items with `phoneBar` at the bottom and the rest under the initials. */
+/** Phones show the items with `phoneBar` at the bottom and the rest under "More". */
 export const entrepreneurMenu = ({
   drafts,
   newMessages,
@@ -59,7 +61,6 @@ export const entrepreneurMenu = ({
     label: "My business",
     href: `${entrepreneur}/business`,
     icon: Store,
-    phoneBar: true,
   },
 ];
 
@@ -101,6 +102,59 @@ export const artisanMenu = ({
     label: "Work card",
     href: `${artisan}/card`,
     icon: IdCard,
+  },
+];
+
+const professional = "/dashboard/professional";
+
+export const professionalMenu = ({
+  shortlisted,
+  newMessages,
+  adviceRequests,
+}: {
+  shortlisted: number;
+  newMessages: number;
+  adviceRequests: number;
+}): MenuItem[] => [
+  {
+    label: "Dashboard",
+    href: professional,
+    icon: LayoutDashboard,
+    exact: true,
     phoneBar: true,
+  },
+  {
+    label: "Jobs",
+    href: `${professional}/jobs`,
+    icon: Briefcase,
+    phoneBar: true,
+  },
+  {
+    label: "Applications",
+    href: `${professional}/applications`,
+    icon: ListChecks,
+    count: shortlisted,
+    phoneBar: true,
+  },
+  {
+    label: "Messages",
+    href: `${professional}/messages`,
+    icon: MessageSquare,
+    count: newMessages,
+    phoneBar: true,
+  },
+  {
+    label: "Mentors",
+    href: `${professional}/mentors`,
+    icon: Users,
+    count: adviceRequests,
+  },
+  { label: "Training", href: `${professional}/training`, icon: GraduationCap },
+  { label: "Scholarships", href: `${professional}/scholarships`, icon: Award },
+  { label: "Saved", href: `${professional}/saved`, icon: Bookmark },
+  {
+    label: "My CV",
+    href: `${professional}/cv`,
+    icon: FileUser,
   },
 ];

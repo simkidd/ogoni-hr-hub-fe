@@ -14,7 +14,7 @@ export function Field({
     <label className="grid gap-1.5 text-sm font-semibold">
       {label}
       <input
-        className={`${control} min-h-12 dash:min-h-10 ${controlBorder(error)}`}
+        className={`${control} min-h-12 dash:min-h-10 [&[type=file]]:py-2 ${controlBorder(error)}`}
         aria-invalid={!!error}
         {...props}
       />

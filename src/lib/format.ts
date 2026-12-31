@@ -17,6 +17,9 @@ export function formatRecent(iso: string) {
   const daysAgo = daysSince(iso);
   return daysAgo === 0 ? "Today" : daysAgo === 1 ? "Yesterday" : daysAgo < 365 ? shortDay.format(date) : formatDate(iso);
 }
+/** "today" or "10 Dec", for the middle of a sentence. */
+export const recently = (iso: string) =>
+  formatRecent(iso).replace(/^(Today|Yesterday)/, (day) => day.toLowerCase());
 const daysSince = (iso: string) => {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   return Math.round((start(new Date()) - start(new Date(iso))) / 86_400_000);

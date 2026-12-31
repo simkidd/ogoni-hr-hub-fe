@@ -82,7 +82,17 @@ export function WorkCard({
 }
 
 /** Opens the phone's share menu, or copies the link where there is none. */
-export function ShareButton({ profile }: { profile: MyProfile }) {
+export function ShareButton({
+  profile,
+  label = "Share card",
+  sendTo = "a customer",
+  variant,
+}: {
+  profile: MyProfile;
+  label?: string;
+  sendTo?: string;
+  variant?: "outline";
+}) {
   const share = async () => {
     const url = `${window.location.origin}/talent/${profile.id}`;
     const title = joined(
@@ -96,13 +106,13 @@ export function ShareButton({ profile }: { profile: MyProfile }) {
       return;
     }
     await navigator.clipboard.writeText(url).then(
-      () => toast.success("Link copied. Send it to a customer."),
+      () => toast.success(`Link copied. Send it to ${sendTo}.`),
       () => toast.error("The link could not be copied."),
     );
   };
   return (
-    <Button type="button" onClick={() => void share()}>
-      Share card
+    <Button type="button" variant={variant} onClick={() => void share()}>
+      {label}
     </Button>
   );
 }

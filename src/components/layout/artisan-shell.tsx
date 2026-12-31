@@ -18,6 +18,7 @@ export function ArtisanShell({ children }: { children: React.ReactNode }) {
         newMessages,
       })}
       caption={work?.occupation ?? "Artisan"}
+      installText="Quick access to jobs and messages"
     >
       {children}
     </MemberShell>

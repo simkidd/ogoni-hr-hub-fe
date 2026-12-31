@@ -1,10 +1,9 @@
 "use client";
-import { Briefcase } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { textLink } from "@/components/site/section";
 import { VerifiedBadge } from "@/components/site/verified-badge";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { DashboardSkeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
@@ -26,15 +25,17 @@ import {
   formatNaira,
   formatRecent,
   greeting,
-  jobPay,
   joined,
   placeOf,
+  recently,
 } from "@/lib/format";
 import type { EnquiryFilter } from "@/interfaces/enquiry.interface";
 import type { Job } from "@/interfaces/job.interface";
 import { isShortlisted } from "./job-applications";
+import { JobLine } from "./job-line";
 import { JobPanel } from "./job-panel";
-import { Box, IconBox, Initials, Item, PageHead, Tag } from "./parts";
+import { Box, Initials, Item, PageHead, Tag } from "./parts";
+import { savedJobsCard } from "./saved-jobs-card";
 import { PersonNotice } from "./verification-notice";
 import { isListed, ShareButton, WorkCard } from "./work-card";
 import { WorkCards } from "./work-cards";
@@ -42,9 +43,6 @@ import { WorkCards } from "./work-cards";
 const base = "/dashboard/artisan";
 const latestMessages: EnquiryFilter = { status: "", page: 1, limit: 3 };
 const bestJobs = { page: 1, limit: 3 };
-/** "today" or "10 Dec", for the middle of a sentence. */
-const recently = (iso: string) =>
-  formatRecent(iso).replace(/^(Today|Yesterday)/, (day) => day.toLowerCase());
 
 export function ArtisanDashboard() {
   const { data: user } = useCurrentUser();
@@ -73,14 +71,6 @@ export function ArtisanDashboard() {
           const me = profile.data!;
           const unread = newMessages.data!.meta.total;
           const shortlisted = applications.data!.filter(isShortlisted);
-          const savedJobs = saved.data!.flatMap((s) => (s.job ? [s.job] : []));
-          const nextToClose = savedJobs
-            .flatMap(({ status, closesAt }) =>
-              status === "OPEN" && closesAt && new Date(closesAt) > new Date()
-                ? [closesAt]
-                : [],
-            )
-            .sort()[0];
           const todo = unread + shortlisted.length;
           return (
             <>
@@ -133,14 +123,7 @@ export function ArtisanDashboard() {
                       : "Add your skills to see them",
                     href: `${base}/jobs`,
                   },
-                  {
-                    label: "Saved jobs",
-                    count: savedJobs.length,
-                    text: nextToClose
-                      ? `Next one closes ${formatDate(nextToClose)}`
-                      : "Keep jobs here for later",
-                    href: `${base}/saved`,
-                  },
+                  savedJobsCard(saved.data!, base),
                 ]}
               />
 
@@ -223,32 +206,6 @@ export function ArtisanDashboard() {
       {/* Outside the content, so it can close by itself after an application is sent. */}
       <JobPanel job={job} base={base} onClose={() => setJob(null)} />
     </>
-  );
-}
-
-function JobLine({ job, onView }: { job: Job; onView: () => void }) {
-  return (
-    <li className="flex items-center gap-3.5 py-4">
-      <IconBox icon={Briefcase} />
-      <div className="min-w-0 flex-1">
-        <h3 className="text-[15px] font-semibold">{job.title}</h3>
-        <p className="text-sm text-muted">
-          {joined(", ", job.employer.name, job.location)}
-        </p>
-        <p className="text-sm text-muted">
-          <span className="font-medium text-ink">{jobPay(job)}</span>
-          {job.closesAt && `, closes ${formatDate(job.closesAt)}`}
-        </p>
-      </div>
-      <Button
-        type="button"
-        variant="outline"
-        aria-label={`View ${job.title}`}
-        onClick={onView}
-      >
-        View
-      </Button>
-    </li>
   );
 }
 

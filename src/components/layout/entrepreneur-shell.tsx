@@ -17,6 +17,7 @@ export function EntrepreneurShell({ children }: { children: React.ReactNode }) {
         newMessages,
       })}
       caption={business?.name ?? "Entrepreneur"}
+      installText="Quick access to your funding"
     >
       {children}
     </MemberShell>

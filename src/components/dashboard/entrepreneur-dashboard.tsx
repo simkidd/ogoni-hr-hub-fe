@@ -21,6 +21,7 @@ import {
   formatRecent,
   greeting,
   joined,
+  recently,
 } from "@/lib/format";
 import type { EnquiryFilter } from "@/interfaces/enquiry.interface";
 import type {
@@ -35,9 +36,6 @@ import { BusinessNotice } from "./verification-notice";
 import { WorkCards } from "./work-cards";
 
 const base = "/dashboard/entrepreneur";
-/** "today" or "10 Dec", for the middle of a sentence. */
-const recently = (iso: string) =>
-  formatRecent(iso).replace(/^(Today|Yesterday)/, (day) => day.toLowerCase());
 const latestMessages: EnquiryFilter = { status: "", page: 1, limit: 3 };
 
 export function EntrepreneurDashboard() {

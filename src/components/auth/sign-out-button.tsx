@@ -7,8 +7,23 @@ import { useLogout } from "@/hooks/mutations/use-auth";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
 import { loginFor } from "@/lib/roles";
 
-/** Asks first, then signs out. `icon` is for the side menu. */
-export function SignOutButton({ icon = false }: { icon?: boolean }) {
+const looks = {
+  link: "text-sm font-semibold underline underline-offset-4",
+  /** The side menu. */
+  icon: "grid size-10 shrink-0 place-items-center rounded opacity-75 hover:bg-current/10 hover:opacity-100",
+  /** A line in a menu, styled with `className`. */
+  row: "",
+};
+
+/** Asks first, then signs out. */
+export function SignOutButton({
+  look = "link",
+  className = looks[look],
+}: {
+  look?: keyof typeof looks;
+  className?: string;
+}) {
+  const iconOnly = look === "icon";
   const { data: user } = useCurrentUser();
   const [asking, setAsking] = useState(false);
   const signOut = useLogout();
@@ -22,22 +37,13 @@ export function SignOutButton({ icon = false }: { icon?: boolean }) {
       <button
         type="button"
         onClick={() => setAsking(true)}
-        {...(icon
-          ? {
-              "aria-label": "Sign out",
-              title: "Sign out",
-              className:
-                "grid size-10 shrink-0 place-items-center rounded opacity-75 hover:bg-current/10 hover:opacity-100",
-            }
-          : {
-              className: "text-sm font-semibold underline underline-offset-4",
-            })}
+        title={iconOnly ? "Sign out" : undefined}
+        className={className}
       >
-        {icon ? (
+        {look !== "link" && (
           <LogOut aria-hidden className="size-5" strokeWidth={1.75} />
-        ) : (
-          "Sign out"
         )}
+        <span className={iconOnly ? "sr-only" : ""}>Sign out</span>
       </button>
       <ConfirmModal
         open={asking}

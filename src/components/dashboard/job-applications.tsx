@@ -12,14 +12,17 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { useWithdrawJob } from "@/hooks/mutations/use-job-actions";
 import { useMyJobApplications } from "@/hooks/queries/use-jobs";
 import { oneOf, useUrlFilter } from "@/hooks/use-url-filter";
-import { formatRecent, jobPay } from "@/lib/format";
+import { formatRecent, jobPay, recently } from "@/lib/format";
 import type { JobApplication } from "@/interfaces/job.interface";
 import { EmployerLine, JobFacts } from "./job-panel";
 import { IconBox, Nothing, PageHead, Tag, type Tone } from "./parts";
 import { PanelBody, PanelHead, Part } from "./record-parts";
 
 type Status = JobApplication["status"];
-const statuses: Record<Status, [label: string, tone: Tone, next: string]> = {
+export const jobStatuses: Record<
+  Status,
+  [label: string, tone: Tone, next: string]
+> = {
   SUBMITTED: [
     "Sent",
     "plain",
@@ -77,8 +80,6 @@ export function JobApplications({ base }: { base: string }) {
     { tab: oneOf(Object.keys(tabs)) },
   );
   const [selected, setSelected] = useState<JobApplication | null>(null);
-  const [leaving, setLeaving] = useState(false);
-  const withdraw = useWithdrawJob();
   const all = applications.data ?? [];
   return (
     <>
@@ -106,7 +107,7 @@ export function JobApplications({ base }: { base: string }) {
             <RecordTable
               columns={["Job", "Employer", "Pay", "Sent", "Status"]}
               rows={shown.map((a) => {
-                const [label, tone] = statuses[a.status];
+                const [label, tone] = jobStatuses[a.status];
                 return {
                   id: a.id,
                   cells: [
@@ -140,15 +141,31 @@ export function JobApplications({ base }: { base: string }) {
           );
         }}
       </QueryState>
-      <Drawer
-        open={!!selected}
+      <ApplicationPanel
+        application={selected}
         onClose={() => setSelected(null)}
-        label="Job application"
-      >
+      />
+    </>
+  );
+}
+
+/** One application, with withdrawing it. */
+export function ApplicationPanel({
+  application: selected,
+  onClose,
+}: {
+  application: JobApplication | null;
+  onClose: () => void;
+}) {
+  const [leaving, setLeaving] = useState(false);
+  const withdraw = useWithdrawJob();
+  return (
+    <>
+      <Drawer open={!!selected} onClose={onClose} label="Job application">
         {selected && (
           <Details
             application={selected}
-            onClose={() => setSelected(null)}
+            onClose={onClose}
             onWithdraw={() => setLeaving(true)}
           />
         )}
@@ -167,7 +184,7 @@ export function JobApplications({ base }: { base: string }) {
             onSuccess: () => {
               toast.success("Application withdrawn.");
               setLeaving(false);
-              setSelected(null);
+              onClose();
             },
           })
         }
@@ -185,7 +202,7 @@ function Details({
   onClose: () => void;
   onWithdraw: () => void;
 }) {
-  const [label, tone, next] = statuses[a.status];
+  const [label, tone, next] = jobStatuses[a.status];
   return (
     <>
       <PanelHead
@@ -199,7 +216,7 @@ function Details({
           <div className="flex items-center justify-between gap-4">
             <Tag tone={tone}>{label}</Tag>
             <span className="text-sm text-muted">
-              Sent {formatRecent(a.submittedAt)}
+              Sent {recently(a.submittedAt)}
             </span>
           </div>
           <p className="mt-3">{next}</p>
