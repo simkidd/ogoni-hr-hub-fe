@@ -1,13 +1,16 @@
 "use client";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ErrorState, Loading } from "./states";
+import { ListSkeleton } from "./skeleton";
+import { ErrorState } from "./states";
 
-/** Shows loading and error states, then the content once every query has its data. */
+/** Shows a skeleton or an error, then the content once every query has its data. */
 export function QueryState({
   queries,
+  skeleton = <ListSkeleton />,
   children,
 }: {
   queries: Pick<UseQueryResult, "data" | "error" | "refetch">[];
+  skeleton?: React.ReactNode;
   children: () => React.ReactNode;
 }) {
   const failed = queries.find((q) => q.error && q.data === undefined);
@@ -18,6 +21,6 @@ export function QueryState({
         onRetry={() => queries.forEach((q) => q.error && void q.refetch())}
       />
     );
-  if (queries.some((q) => q.data === undefined)) return <Loading />;
+  if (queries.some((q) => q.data === undefined)) return skeleton;
   return children();
 }

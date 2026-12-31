@@ -22,7 +22,7 @@ export function PasswordField({
         <input
           id={id}
           type={shown ? "text" : "password"}
-          className={`${control} min-h-12 pr-12 ${controlBorder(error)}`}
+          className={`${control} min-h-12 dash:min-h-10 pr-12 ${controlBorder(error)}`}
           aria-invalid={!!error}
           {...props}
         />

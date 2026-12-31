@@ -24,6 +24,7 @@ const authPages = [
   "/reset-password",
   "/verify",
   "/admin/login",
+  "/admin/join",
   "/admin/forgot-password",
   "/admin/reset-password",
 ];

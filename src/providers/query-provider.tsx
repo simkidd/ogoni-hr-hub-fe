@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { MODAL_TOASTER } from "@/components/ui/modal";
+import { MODAL_TOASTER } from "@/components/ui/toaster";
 
 /** Every failed save or submit shows here, so forms do not show errors themselves. */
 const showError = ({ message }: Error) =>

@@ -1,13 +1,16 @@
 import { api } from "@/lib/api-client";
-import type { Training } from "@/interfaces/training.interface";
+import type {
+  Training,
+  TrainingApplication,
+} from "@/interfaces/training.interface";
 
 export const trainingApi = {
-  /** Open courses, and how many mentors are taking requests. */
-  support: async () => {
-    const [training, mentors] = await Promise.all([
-      api.page<Training>("/training", { limit: 3 }),
-      api.page("/mentorship/mentors", { limit: 1 }),
-    ]);
-    return { training: training.items, mentors: mentors.meta.total };
-  },
+  open: async () =>
+    (await api.page<Training>("/training", { limit: 50 })).items,
+  myApplications: () =>
+    api.get<TrainingApplication[]>("/training/applications/mine"),
+  apply: ({ id, statement }: { id: string; statement: string }) =>
+    api.post(`/training/${id}/applications`, { statement }),
+  withdraw: (applicationId: string) =>
+    api.post(`/training/applications/${applicationId}/withdraw`),
 };

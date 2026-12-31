@@ -1,18 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "@/components/ui/toaster";
+import { fontClasses } from "@/lib/fonts";
 import { QueryProvider } from "@/providers/query-provider";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-inter",
-});
-const manrope = Manrope({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-manrope",
-});
 
 export const metadata: Metadata = {
   title: { default: "OGONI HR HUB", template: "%s | OGONI HR HUB" },
@@ -25,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="en" className={fontClasses}>
       <head>
         {/* Only the signed-in screens that are not redesigned yet use these fonts. */}
         <link

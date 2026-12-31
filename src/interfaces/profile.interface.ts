@@ -34,10 +34,12 @@ export interface MyProfile extends Place {
   completion: number;
 }
 
+/** Only what is sent changes. */
 export interface PersonalInput {
-  communityId: string;
-  gender: string;
-  currentLocation: string;
+  communityId?: string;
+  phone?: string;
+  gender?: string;
+  currentLocation?: string;
 }
 
 export interface WorkInput {

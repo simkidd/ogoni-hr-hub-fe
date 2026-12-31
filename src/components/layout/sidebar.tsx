@@ -1,27 +1,162 @@
 "use client";
+import { ChevronLeft, ChevronRight, Menu, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Role } from "@/lib/roles";
+import { useState } from "react";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+import { Initials } from "@/components/dashboard/parts";
+import { Drawer } from "@/components/ui/drawer";
 import { useUiStore } from "@/stores/ui.store";
 import { Logo } from "./logo";
-import { staffNavigation } from "./navigation";
 
-/** Full-height menu for staff. On small screens it opens from the Menu button. */
-export function Sidebar({ roles }: { roles: Role[] }) {
+export interface MenuGroup {
+  label?: string;
+  items: {
+    label: string;
+    href: string;
+    icon: LucideIcon;
+    /** Things waiting there. Zero shows nothing. */
+    count?: number;
+    /** Only this page counts as current, not the pages under it. */
+    exact?: boolean;
+  }[];
+}
+interface Props {
+  groups: MenuGroup[];
+  name: string;
+  caption: string;
+}
+
+const isCurrent = (path: string, item: MenuGroup["items"][number]) =>
+  path === item.href || (!item.exact && path.startsWith(`${item.href}/`));
+
+/** The dark dashboard menu. It can be narrowed on computers. Phones get a white bar with a button that opens it. */
+export function Sidebar(props: Props) {
   const path = usePathname();
-  const open = useUiStore((s) => s.sidebarOpen);
+  const [open, setOpen] = useState(false);
+  const narrow = useUiStore((s) => s.sidebarNarrow);
   const toggle = useUiStore((s) => s.toggleSidebar);
+  const Icon = narrow ? ChevronRight : ChevronLeft;
+  const label = narrow ? "Widen menu" : "Narrow menu";
+  const page = props.groups
+    .flatMap((group) => group.items)
+    .find((item) => isCurrent(path, item));
   return (
-    <div className="on-dark bg-ink text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
-      <div className="flex min-h-16 items-center justify-between px-4 lg:px-6">
-        <Logo onDark />
-        <button type="button" onClick={toggle} aria-expanded={open} aria-controls="section-menu" className="min-h-11 rounded border border-white px-4 text-sm font-semibold lg:hidden">{open ? "Close" : "Menu"}</button>
+    <>
+      <div
+        className={`on-dark sticky top-0 z-10 hidden h-dvh flex-col bg-ink text-white lg:flex ${narrow ? "w-18" : "w-60"}`}
+      >
+        <div className="flex h-16 shrink-0 items-center border-b border-white/12 px-4">
+          <Logo onDark symbolOnly={narrow} />
+        </div>
+        {/* Sits on the edge of the menu, so the logo always has its place. */}
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={label}
+          title={label}
+          className="absolute top-12.5 -right-3.5 grid size-7 place-items-center rounded-full border border-rule bg-white text-ink hover:border-forest hover:text-forest focus-visible:!outline-forest"
+        >
+          <Icon aria-hidden className="size-4" strokeWidth={2} />
+        </button>
+        <MenuContent {...props} narrow={narrow} />
       </div>
-      <nav id="section-menu" aria-label="Section" className={`${open ? "grid" : "hidden"} gap-0.5 px-1 pb-6 text-sm lg:grid lg:px-3`}>
-        {staffNavigation(roles).map(([label, href]) => href
-          ? <Link key={label} href={href} onClick={() => open && toggle()} aria-current={path === href ? "page" : undefined} className={`rounded px-3 py-2.5 ${path === href ? "bg-forest font-semibold" : "text-white/85 hover:bg-white/10"}`}>{label}</Link>
-          : <span key={label} className="px-3 py-2.5 text-white/60">{label} (planned)</span>)}
+
+      <div className="sticky top-0 z-20 flex h-15 items-center gap-2 border-b border-rule bg-white px-2 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Menu"
+          className="grid size-11 place-items-center rounded hover:bg-sage"
+        >
+          <Menu aria-hidden className="size-5" strokeWidth={1.75} />
+        </button>
+        <span className="text-[15px] font-semibold">{page?.label}</span>
+      </div>
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        label="Menu"
+        side="left"
+        className="on-dark bg-ink text-white"
+      >
+        <div className="flex h-16 shrink-0 items-center border-b border-white/12 px-4">
+          <Logo onDark />
+        </div>
+        <MenuContent {...props} onOpen={() => setOpen(false)} />
+      </Drawer>
+    </>
+  );
+}
+
+function MenuContent({
+  groups,
+  name,
+  caption,
+  narrow = false,
+  onOpen,
+}: Props & { narrow?: boolean; onOpen?: () => void }) {
+  const path = usePathname();
+  return (
+    <>
+      <nav
+        aria-label="Section"
+        className="no-scrollbar flex-1 overflow-y-auto px-3 py-3"
+      >
+        {groups.map((group, i) => (
+          <div key={group.label ?? i}>
+            {group.label &&
+              (narrow ? (
+                <hr className="mx-2 my-2 border-white/15" />
+              ) : (
+                <p className="mt-2.5 mb-1 px-3 text-xs font-semibold text-white/65">
+                  {group.label}
+                </p>
+              ))}
+            {group.items.map((item) => {
+              const { label, href, icon: Icon, count = 0 } = item;
+              const current = isCurrent(path, item);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={onOpen}
+                  aria-current={current ? "page" : undefined}
+                  title={narrow ? label : undefined}
+                  className={`relative flex h-10 items-center gap-3 rounded text-sm -outline-offset-2 max-lg:h-11 ${narrow ? "justify-center" : "px-3"} ${current ? "bg-forest font-semibold" : "font-medium text-white/85 hover:bg-white/10"}`}
+                >
+                  <Icon
+                    aria-hidden
+                    className="size-5 shrink-0"
+                    strokeWidth={1.75}
+                  />
+                  <span className={narrow ? "sr-only" : ""}>{label}</span>
+                  {count > 0 && (
+                    <span
+                      className={`rounded-full bg-gold text-center font-semibold text-ink ${narrow ? "absolute top-0.5 right-0.5 min-w-4.5 px-1 text-[11px]" : "ml-auto min-w-6 px-1.5 py-0.5 text-xs"}`}
+                    >
+                      {count > 99 ? "99+" : count}
+                      <span className="sr-only"> waiting</span>
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
-    </div>
+      <div
+        className={`flex shrink-0 items-center gap-3 border-t border-white/12 py-3 ${narrow ? "flex-col px-2" : "px-4"}`}
+      >
+        <Initials name={name} />
+        {!narrow && (
+          <div className="min-w-0 flex-1 text-sm leading-snug">
+            <p className="truncate font-semibold">{name}</p>
+            <p className="text-white/75">{caption}</p>
+          </div>
+        )}
+        <SignOutButton icon />
+      </div>
+    </>
   );
 }

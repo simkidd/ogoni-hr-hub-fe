@@ -1,180 +1,124 @@
 "use client";
 import { useState } from "react";
-import { toast } from "sonner";
+import { PageHead, Tag } from "@/components/dashboard/parts";
 import { Button } from "@/components/ui/button";
-import { Select, TextArea } from "@/components/ui/field";
-import { Modal } from "@/components/ui/modal";
-import { QueryState } from "@/components/ui/query-state";
-import { useReviewVerification } from "@/hooks/mutations/use-review-verification";
+import { FilterTabs } from "@/components/ui/filter-tabs";
+import { ListFilters } from "@/components/ui/list-filters";
+import { useLocations } from "@/hooks/queries/use-locations";
+import { useWaitingWork } from "@/hooks/queries/use-reports";
 import { useVerifications } from "@/hooks/queries/use-verifications";
-import { formatDate, joined, placeOf } from "@/lib/format";
+import { oneOf, useUrlFilter } from "@/hooks/use-url-filter";
+import { formatWait, placeOf } from "@/lib/format";
 import type {
-  ReviewOutcome,
+  QueueFilter,
   VerificationItem,
 } from "@/interfaces/verification.interface";
-import { outcomes } from "@/lib/api/verification.api";
-
-const kinds = { person: "Person", business: "Business", employer: "Employer" };
+import { sum } from "@/components/layout/staff-menu";
+import { RecordPages } from "./record-pages";
+import { kinds, RecordPanel, waitingRef } from "./review-panel";
 
 export function VerificationQueue() {
-  const [page, setPage] = useState(1);
+  const { filter, change, reset, version } = useUrlFilter<QueueFilter>(
+    {
+      type: "",
+      q: "",
+      lga: "",
+      page: 1,
+      limit: 24,
+    },
+    { type: oneOf(Object.keys(kinds)) },
+    ["type"],
+  );
   const [selected, setSelected] = useState<VerificationItem | null>(null);
-  const queue = useVerifications(page);
-  const meta = queue.data?.meta;
+  const queue = useVerifications(filter);
+  const locations = useLocations().data ?? [];
+  const counts = useWaitingWork().data?.verifications;
   return (
     <>
-      <div>
-        <h1 className="font-display text-4xl font-bold tracking-[-0.03em]">
-          To verify
-        </h1>
-        <p className="mt-2 text-muted">
-          {meta
-            ? `${meta.total} ${meta.total === 1 ? "record" : "records"} waiting, oldest first.`
-            : "People, businesses and employers waiting for a check."}
-        </p>
-      </div>
-      <QueryState queries={[queue]}>
-        {() =>
-          queue.data!.items.length ? (
-            <ul className="divide-y divide-rule border border-rule bg-white">
-              {queue.data!.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <h2 className="font-display text-lg font-semibold">
-                      {item.name}
-                    </h2>
-                    <p className="text-sm text-muted">
-                      {joined(
-                        " · ",
-                        item.type === "person"
-                          ? (item.kind ?? kinds.person)
-                          : joined(": ", kinds[item.type], item.kind),
-                        placeOf(item),
-                        `Waiting since ${formatDate(item.since)}`,
-                      )}
-                    </p>
-                  </div>
-                  {item.canReview ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      aria-label={`Review ${item.name}`}
-                      onClick={() => setSelected(item)}
-                    >
-                      Review
-                    </Button>
-                  ) : (
-                    <p className="text-sm text-muted">
-                      Another officer must check this one.
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="border border-rule bg-white p-6">
-              Nothing is waiting. New records appear here.
-            </p>
-          )
+      <PageHead
+        title="To verify"
+        intro="People, businesses and employers waiting for a check, oldest first."
+      />
+      <FilterTabs
+        value={filter.type}
+        onChange={(type) =>
+          change({ type, ...(type === "employer" && { lga: "" }) })
         }
-      </QueryState>
-      {meta && meta.totalPages > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-between">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </Button>
-          <span className="text-sm text-muted">
-            Page {meta.page} of {meta.totalPages}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={page >= meta.totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
-        </nav>
-      )}
-      <Modal
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        title={selected ? `Review ${selected.name}` : "Review"}
-      >
-        {selected && (
-          <ReviewForm
-            key={selected.id}
-            item={selected}
-            onDone={() => {
-              setSelected(null);
-              setPage(1);
-            }}
-          />
-        )}
-      </Modal>
-    </>
-  );
-}
+        tabs={[
+          { value: "", label: "All", count: counts ? sum(counts) : undefined },
+          { value: "person", label: "People", count: counts?.person },
+          { value: "business", label: "Businesses", count: counts?.business },
+          { value: "employer", label: "Employers", count: counts?.employer },
+        ]}
+      />
+      <ListFilters
+        key={version}
+        onReset={reset}
+        search={{
+          label: "Name, phone or email",
+          value: filter.q ?? "",
+          onSearch: (q) => change({ q }),
+        }}
+        // Employers have no area.
+        selects={
+          filter.type === "employer"
+            ? []
+            : [
+                {
+                  label: "All areas",
+                  value: filter.lga ?? "",
+                  options: locations.map(({ name }) => [name, name]),
+                  onChange: (lga) => change({ lga }),
+                },
+              ]
+        }
+      />
+      <RecordPages
+        query={queue}
+        columns={["Name", "Type", "Work", "Place", "Waiting"]}
+        empty={
+          filter.q || filter.lga
+            ? "Nothing matches. Try fewer filters."
+            : "Nothing is waiting here. New records appear by themselves."
+        }
+        onPage={(page) => change({ page })}
+        row={(item) => ({
+          cells: [
+            item.name,
+            kinds[item.type],
+            item.kind,
+            placeOf(item),
+            <>
+              {formatWait(item.since)}
+              {!item.canReview && (
+                <span className="ml-2.5">
+                  <Tag>Another officer must check</Tag>
+                </span>
+              )}
+            </>,
+          ],
+          actions: (
+            <Button
+              type="button"
+              variant="outline"
 
-function ReviewForm({
-  item,
-  onDone,
-}: {
-  item: VerificationItem;
-  onDone: () => void;
-}) {
-  const [status, setStatus] = useState<ReviewOutcome>("VERIFIED");
-  const review = useReviewVerification();
-  return (
-    <form
-      className="grid gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        review.mutate(
-          {
-            id: item.id,
-            status,
-            note: String(new FormData(e.currentTarget).get("note") ?? ""),
-          },
-          {
-            onSuccess: () => {
-              toast.success(`Decision saved for ${item.name}.`);
-              onDone();
-            },
-          },
-        );
-      }}
-    >
-      <Select
-        label="Decision"
-        value={status}
-        onChange={(e) => setStatus(e.target.value as ReviewOutcome)}
-      >
-        {Object.entries(outcomes).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
-      {status !== "VERIFIED" && (
-        <TextArea
-          label="What needs to change? They will see this."
-          name="note"
-          required
-          maxLength={1000}
-        />
-      )}
-      <Button variant="forest" pending={review.isPending}>
-        {review.isPending ? "Saving…" : "Save decision"}
-      </Button>
-    </form>
+              aria-label={`Check ${item.name}`}
+              onClick={() => setSelected(item)}
+            >
+              Check
+            </Button>
+          ),
+        })}
+      />
+      <RecordPanel
+        record={selected && waitingRef(selected)}
+        onClose={() => {
+          setSelected(null);
+          // The last record on a page may be gone after a decision.
+          if (queue.data?.items.length === 1 && filter.page > 1)
+            change({ page: filter.page - 1 });
+        }}
+      />
+    </>
   );
 }

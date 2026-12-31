@@ -10,7 +10,35 @@ const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", y
 export const formatNaira = (amount: number) => naira.format(amount);
 export const formatNumber = (n: number) => n.toLocaleString("en-NG");
 export const formatDate = (iso: string) => day.format(new Date(iso));
-export const years = (n: number) => `${n} ${n === 1 ? "year" : "years"}`;
+const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+/** "Today", "Yesterday" or "18 Dec". Older than a year, it shows the year too. */
+export function formatRecent(iso: string) {
+  const date = new Date(iso);
+  const daysAgo = daysSince(iso);
+  return daysAgo === 0 ? "Today" : daysAgo === 1 ? "Yesterday" : daysAgo < 365 ? shortDay.format(date) : formatDate(iso);
+}
+const daysSince = (iso: string) => {
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.round((start(new Date()) - start(new Date(iso))) / 86_400_000);
+};
+/** How long something has waited: "Since today", "1 day" or "6 days". */
+export function formatWait(iso: string) {
+  const days = Math.max(0, daysSince(iso));
+  return days === 0 ? "Since today" : `${days} ${days === 1 ? "day" : "days"}`;
+}
+const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+/** "Today, 10:42" or "18 Dec, 09:15". */
+export const formatMoment = (iso: string) => `${formatRecent(iso)}, ${time.format(new Date(iso))}`;
+const longDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+/** "Wednesday 30 December", for the head of a dashboard. */
+export const today = () => longDay.format(new Date());
+export function greeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+/** "1 line" or "3 lines". */
+export const countOf = (n: number, one: string, many = `${one}s`) => `${formatNumber(n)} ${n === 1 ? one : many}`;
+export const years = (n: number) => countOf(n, "year");
 
 /** "Bori, Khana", or an empty text when the place is not known. */
 export const placeOf = ({ community, lga }: Place) => [community, lga].filter(Boolean).join(", ");

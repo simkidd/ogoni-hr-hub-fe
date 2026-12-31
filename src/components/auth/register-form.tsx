@@ -5,6 +5,7 @@ import { useRouter } from 'nextjs-toploader/app';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { phoneNumber } from '@/components/onboarding/fields';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { PasswordField } from '@/components/ui/password-field';
@@ -15,7 +16,7 @@ import { accountTypes } from '@/lib/api/auth.api';
 const schema = z.object({
   accountType: z.enum(accountTypes),
   fullName: z.string().trim().min(2, 'Enter your full name.'),
-  phone: z.string().regex(/^(\+234|0)\d{10}$/, 'Enter a Nigerian phone number, e.g. 08030000000.'),
+  phone: phoneNumber,
   email: z.email('Enter a valid email address.'),
   password: z.string().min(10, 'Use at least 10 characters.'),
   confirmPassword: z.string(),

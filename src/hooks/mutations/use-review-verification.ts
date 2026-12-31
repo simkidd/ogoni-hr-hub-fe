@@ -1,11 +1,16 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { verificationApi } from "@/lib/api/verification.api";
+import { useRefreshingMutation } from "./use-refreshing-mutation";
 
-export function useReviewVerification() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: verificationApi.review,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["verifications"] }),
-  });
-}
+export const useReviewVerification = () =>
+  useRefreshingMutation(
+    verificationApi.review,
+    "verifications",
+    "records",
+    "people",
+    "businesses",
+    "employers",
+    "centres",
+    "waiting-work",
+    "report-summary",
+    "activity",
+  );

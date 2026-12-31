@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+/** Spaces and dashes are fine. The API accepts the same numbers. */
+export const phoneNumber = z
+  .string()
+  .transform((s) => s.replace(/[\s().-]/g, ""))
+  .refine(
+    (s) => /^(0\d{10}|(\+|00)(2340?\d{10}|(?!234)[1-9]\d{7,14}))$/.test(s),
+    "Enter the full number. Start with the country code if it is not Nigerian, e.g. +44 7911 123456.",
+  );
+
 /** Form text for a whole number. Empty becomes null. */
 export const wholeNumber = (max: number) =>
   z

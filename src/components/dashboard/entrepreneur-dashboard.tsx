@@ -1,240 +1,248 @@
 "use client";
+import { Landmark } from "lucide-react";
 import Link from "next/link";
-import { RecordList, RecordRow } from "@/components/site/record-list";
-import { detailGrid, textLink } from "@/components/site/section";
-import { Verified } from "@/components/site/talent-card";
+import { textLink } from "@/components/site/section";
+import { VerifiedBadge } from "@/components/site/verified-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { useMyBusinesses } from "@/hooks/queries/use-businesses";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
+import { useEnquiries } from "@/hooks/queries/use-enquiries";
 import {
   useMyApplications,
   useOpenProgrammes,
 } from "@/hooks/queries/use-funding";
-import { useSupport } from "@/hooks/queries/use-support";
-import { formatDate, formatNaira, fundingDeadline, joined } from "@/lib/format";
-import type { MyBusiness } from "@/interfaces/business.interface";
-import type { FundingApplication, FundingProgramme } from "@/interfaces/funding.interface";
+import { useMentorRequests } from "@/hooks/queries/use-mentorship";
+import { useMyTraining } from "@/hooks/queries/use-training";
+import { formatDate, formatNaira, formatRecent, joined } from "@/lib/format";
+import type {
+  FundingApplication,
+  FundingProgramme,
+  FundingStatus,
+} from "@/interfaces/funding.interface";
 import { ApplicationProgress } from "./application-progress";
-import { StatRow } from "./stat-row";
+import { BusinessJourney, journeyStages } from "./business-journey";
+import {
+  IconBox,
+  Initials,
+  Item,
+  ItemList,
+  Nothing,
+  PageHead,
+  Panel,
+} from "./parts";
+import { BusinessNotice } from "./verification-notice";
 
-const h2 =
-  "font-display text-[28px] leading-tight font-semibold tracking-[-0.02em]";
+const base = "/dashboard/entrepreneur";
 
 export function EntrepreneurDashboard() {
   const { data: user } = useCurrentUser();
   const businesses = useMyBusinesses();
   const applications = useMyApplications();
   const programmes = useOpenProgrammes();
+  const enquiries = useEnquiries(1, 3);
+  const training = useMyTraining();
+  const mentors = useMentorRequests();
+  const queries = [
+    businesses,
+    applications,
+    programmes,
+    enquiries,
+    training,
+    mentors,
+  ];
+
   return (
-    <QueryState queries={[businesses, applications, programmes]}>
-      {() => (
-        <Content
-          firstName={user?.fullName.split(" ")[0] ?? ""}
-          business={businesses.data![0]}
-          applications={applications.data!}
-          open={programmes.data!}
-        />
-      )}
+    <QueryState queries={queries}>
+      {() => {
+        const business = businesses.data![0];
+        const mine = applications.data!;
+        const open = programmes.data!.filter(
+          (p) => !mine.some((a) => a.programme.id === p.id),
+        );
+        return (
+          <>
+            <PageHead
+              title={
+                <>
+                  Welcome, {user?.fullName.split(" ")[0]}
+                  {business && <VerifiedBadge status={business.verification} />}
+                </>
+              }
+              intro={
+                business
+                  ? joined(
+                      ", ",
+                      business.name,
+                      business.category.toLowerCase(),
+                      business.community,
+                    )
+                  : "You have not added a business yet."
+              }
+            >
+              <ButtonLink href={`${base}/funding`} variant="outline">
+                Find funding
+              </ButtonLink>
+            </PageHead>
+
+            {business && (
+              <BusinessNotice
+                status={business.verification}
+                editHref={`${base}/business`}
+              />
+            )}
+
+            <Panel title="Your business journey">
+              <BusinessJourney
+                stages={journeyStages({
+                  business,
+                  applications: mine,
+                  training: training.data!,
+                  mentors: mentors.data!,
+                })}
+              />
+            </Panel>
+
+            <FundingPanel
+              latest={mine.find((a) => a.status !== "DRAFT")}
+              open={open}
+            />
+
+            <div className="grid items-start gap-7 xl:grid-cols-2 xl:gap-5">
+              <Panel
+                title="Latest messages"
+                href={`${base}/messages`}
+                linkLabel="All messages"
+              >
+                {enquiries.data!.items.length ? (
+                  <ItemList>
+                    {enquiries.data!.items.map((e) => (
+                      <Item
+                        key={e.id}
+                        icon={<Initials name={e.name} />}
+                        title={e.name}
+                        text={e.message}
+                        aside={
+                          <>
+                            {e.status === "NEW" && (
+                              <span className="mr-2 font-semibold text-forest">
+                                New
+                              </span>
+                            )}
+                            {formatRecent(e.createdAt)}
+                          </>
+                        }
+                      />
+                    ))}
+                  </ItemList>
+                ) : (
+                  <Nothing>
+                    Messages from customers appear here.{" "}
+                    {business?.isPublic === false &&
+                      "Show your business in the public directory so they can find you."}
+                  </Nothing>
+                )}
+              </Panel>
+              <Panel
+                title="Funding open to you"
+                href={`${base}/funding`}
+                linkLabel="All funding"
+              >
+                {open.length ? (
+                  <ItemList>
+                    {open.slice(0, 3).map((p) => (
+                      <Item
+                        key={p.id}
+                        icon={<IconBox icon={Landmark} />}
+                        title={p.name}
+                        text={`Up to ${formatNaira(p.maxAmount)}`}
+                        aside={
+                          p.closesAt
+                            ? `Closes ${formatDate(p.closesAt)}`
+                            : "Open all year"
+                        }
+                        href={`/funding/${p.id}`}
+                      />
+                    ))}
+                  </ItemList>
+                ) : (
+                  <Nothing>
+                    There are no other open programmes right now.
+                  </Nothing>
+                )}
+              </Panel>
+            </div>
+          </>
+        );
+      }}
     </QueryState>
   );
 }
 
-function Content({
-  firstName,
-  business,
-  applications,
+const headlines: Record<
+  Exclude<FundingStatus, "DRAFT">,
+  (amount: string) => string
+> = {
+  SUBMITTED: (amount) => `Your request for ${amount} is sent`,
+  UNDER_REVIEW: (amount) => `${amount} is under review`,
+  SHORTLISTED: (amount) => `Your request for ${amount} is shortlisted`,
+  APPROVED: (amount) => `${amount} is approved`,
+  REJECTED: () => "This application was not approved",
+};
+
+/** The latest application, or an invitation to send the first one. */
+function FundingPanel({
+  latest,
   open,
 }: {
-  firstName: string;
-  business?: MyBusiness;
-  applications: FundingApplication[];
+  latest?: FundingApplication;
   open: FundingProgramme[];
 }) {
-  const submitted = applications.filter((a) => a.status !== "DRAFT");
-  const approved = submitted
-    .filter((a) => a.status === "APPROVED")
-    .reduce((sum, a) => sum + (a.amountRequested ?? 0), 0);
-  const [featured, ...recommended] = open.filter(
-    (p) => !applications.some((a) => a.programme.id === p.id),
-  );
+  const status = latest?.status;
+  const note = latest?.history.at(-1)?.note;
   return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <h1 className="font-display text-5xl font-bold tracking-[-0.03em]">
-            Welcome, {firstName}
-          </h1>
-          <p className="mt-2 text-lg text-muted">
-            {business ? (
-              <>
-                {joined(
-                  ", ",
-                  business.name,
-                  business.category.toLowerCase(),
-                  business.community,
-                )}
-                . <Verified status={business.verification} noun="business" />
-              </>
-            ) : (
-              <>
-                You have not added a business yet.{" "}
-                <Link href="/onboarding/entrepreneur" className={textLink}>
-                  Add your business
-                </Link>
-              </>
-            )}
-          </p>
-        </div>
-        <ButtonLink href="/funding">Explore funding</ButtonLink>
-      </div>
-
-      <StatRow
-        stats={[
-          [
-            String(open.filter((p) => p.type === "GRANT").length),
-            "Open grants",
-          ],
-          [String(open.filter((p) => p.type === "LOAN").length), "Open loans"],
-          [String(submitted.length), "Applications submitted"],
-          [formatNaira(approved), "Approved funding"],
-        ]}
-      />
-
-      <YourApplication
-        current={submitted[0]}
-        draft={applications.find((a) => a.status === "DRAFT")}
-      />
-
-      <div className={`${detailGrid} mt-4`}>
-        <section>
-          <h2 className={`${h2} mb-5`}>Recommended funding</h2>
-          {featured ? (
-            <div className="on-dark mb-6 bg-forest p-6 text-white sm:p-8">
-              <h3 className="font-display text-3xl font-bold tracking-[-0.02em]">
-                {featured.name}
-              </h3>
-              <p className="mt-2 text-white/85">
-                {featured.sponsor}. Up to {formatNaira(featured.maxAmount)},{" "}
-                {fundingDeadline(featured)}.
+    <section className="on-dark rounded bg-forest p-5 text-white sm:p-7">
+      {latest && status && status !== "DRAFT" ? (
+        <>
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <div>
+              <p className="text-sm text-white/85">Funding application</p>
+              <h2 className="mt-1 font-display text-[26px] leading-tight font-bold tracking-[-0.02em]">
+                {headlines[status](formatNaira(latest.amountRequested ?? 0))}
+              </h2>
+              <p className="mt-1.5 text-white/85">
+                {latest.programme.name}, reference {latest.reference}
               </p>
-              <ButtonLink href={`/funding/${featured.id}`} className="mt-5">
-                View opportunity
-              </ButtonLink>
             </div>
-          ) : (
-            <p className="text-muted">
-              There are no other open programmes right now.
+            <Link
+              href={`${base}/applications`}
+              className={`${textLink} text-white`}
+            >
+              Track application
+            </Link>
+          </div>
+          {note && (
+            <p className="mt-4 max-w-3xl border-l-4 border-gold pl-4">{note}</p>
+          )}
+          <ApplicationProgress history={latest.history} onDark />
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+          <div>
+            <h2 className="font-display text-[26px] leading-tight font-bold tracking-[-0.02em]">
+              {open.length
+                ? `${open.length} funding ${open.length === 1 ? "programme is" : "programmes are"} open`
+                : "No funding programmes are open"}
+            </h2>
+            <p className="mt-1.5 text-white/85">
+              You have not submitted an application yet.
             </p>
-          )}
-          <RecordList>
-            {recommended.map((p) => (
-              <RecordRow
-                key={p.id}
-                title={p.name}
-                subtitle={p.sponsor}
-                detail={`Up to ${formatNaira(p.maxAmount)}, ${fundingDeadline(p)}`}
-                href={`/funding/${p.id}`}
-                linkLabel="View"
-              />
-            ))}
-          </RecordList>
-        </section>
-
-        <div className="grid gap-10">
-          {business && (
-            <section>
-              <h2 className={`${h2} mb-5`}>Business visibility</h2>
-              <StatRow
-                columns={2}
-                stats={[
-                  [String(business.enquiries), "Enquiries"],
-                  [String(business.products.length), "Products listed"],
-                ]}
-              />
-              <p className="mt-5">
-                {business.isPublic
-                  ? "Your business is in the public directory."
-                  : "Your business is not in the public directory."}{" "}
-                <Link
-                  href="/dashboard/entrepreneur/business"
-                  className={textLink}
-                >
-                  Edit business profile
-                </Link>
-              </p>
-            </section>
-          )}
-          <Grow />
+          </div>
+          <ButtonLink href={`${base}/funding`} variant="onDark">
+            See programmes
+          </ButtonLink>
         </div>
-      </div>
-    </>
-  );
-}
-
-function YourApplication({
-  current,
-  draft,
-}: {
-  current?: FundingApplication;
-  draft?: FundingApplication;
-}) {
-  return (
-    <section className="border border-rule bg-white p-5 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-        <div>
-          <h2 className={h2}>Your application</h2>
-          <p className="mt-1 text-muted">
-            {current
-              ? `${current.programme.name}, ${formatNaira(current.amountRequested ?? 0)} requested. Reference ${current.reference}.`
-              : "You have not submitted an application yet."}
-          </p>
-        </div>
-        {current && (
-          <Link href="/applications/tracking" className={textLink}>
-            Track application
-          </Link>
-        )}
-      </div>
-      {current && <ApplicationProgress history={current.history} />}
-      {draft && (
-        <p className="mt-7 border-t border-rule pt-5">
-          You {current ? "also " : ""}have a draft for {draft.programme.name}.{" "}
-          <Link href="/applications/new/applicant" className={textLink}>
-            Continue draft
-          </Link>
-        </p>
       )}
-    </section>
-  );
-}
-
-/** Extra help. The dashboard still works when this part cannot load. */
-function Grow() {
-  const { data } = useSupport();
-  if (!data || (!data.training.length && !data.mentors)) return null;
-  return (
-    <section>
-      <h2 className={`${h2} mb-5`}>Grow your business</h2>
-      <RecordList>
-        {data.training.map((t) => (
-          <RecordRow
-            key={t.id}
-            title={t.title}
-            subtitle={joined(
-              ", ",
-              t.provider,
-              t.startsAt && `starts ${formatDate(t.startsAt)}`,
-            )}
-          />
-        ))}
-        {data.mentors > 0 && (
-          <RecordRow
-            title="Mentorship"
-            subtitle={`${data.mentors} ${data.mentors === 1 ? "mentor is" : "mentors are"} taking requests`}
-          />
-        )}
-      </RecordList>
     </section>
   );
 }

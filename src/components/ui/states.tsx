@@ -1,4 +1,3 @@
-export const Loading = ({ label = 'Loading…' }: { label?: string }) => <p role="status" className="border border-line bg-white p-6">{label}</p>;
 export const Empty = ({ title, hint }: { title: string; hint: string }) => <div className="border border-line bg-white p-6"><h2 className="font-bold">{title}</h2><p>{hint}</p></div>;
 export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: () => void }) => (
   <div role="alert" className="border border-red-300 bg-red-50 p-6"><p>{message}</p>{onRetry && <button className="mt-2 underline" onClick={onRetry}>Try again</button>}</div>

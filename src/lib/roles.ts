@@ -16,9 +16,18 @@ export const staffLabels: Partial<Record<Role, string>> = {
   VERIFICATION_OFFICER: "Verification officer",
   FUNDING_REVIEWER: "Funding reviewer",
 };
+export const memberLabels: Partial<Record<Role, string>> = {
+  ARTISAN: "Artisan",
+  PROFESSIONAL: "Professional",
+  ENTREPRENEUR: "Entrepreneur",
+  EMPLOYER: "Employer",
+  DIASPORA: "Diaspora",
+};
 export const isStaff = (roles: Role[]) =>
   roles.some((role) => role in staffLabels);
 export const STAFF_LOGIN = "/admin/login";
+/** Where the link in a staff invitation leads. */
+export const STAFF_JOIN = "/admin/join";
 export const loginFor = (roles: Role[]) =>
   isStaff(roles) ? STAFF_LOGIN : "/login";
 

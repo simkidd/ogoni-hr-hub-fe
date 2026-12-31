@@ -1,5 +1,14 @@
 "use client";
-import { Toaster as Sonner } from "sonner";
+import { toast, Toaster as Sonner } from "sonner";
+
+/** Where to send a message that must show above an open modal. */
+export const MODAL_TOASTER = "modal";
+
+/** Without this, a message from a closed modal shows again in the next one. */
+export const clearModalToasts = () => {
+  for (const t of toast.getToasts())
+    if ("toasterId" in t && t.toasterId === MODAL_TOASTER) toast.dismiss(t.id);
+};
 
 /** Shows messages sent with `toast` from "sonner": the result of anything a person does. `id` is for the one inside `Modal`. */
 export const Toaster = ({ id }: { id?: string }) => (

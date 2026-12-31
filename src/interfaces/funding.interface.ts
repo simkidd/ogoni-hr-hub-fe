@@ -1,4 +1,6 @@
 import type { DocumentType } from "@/interfaces/document.interface";
+import type { Contact, RecordDocument } from "@/interfaces/record.interface";
+import type { Verification } from "@/interfaces/verification.interface";
 
 export interface FundingProgramme {
   id: string;
@@ -13,6 +15,17 @@ export interface FundingProgramme {
   /** Null when applications are accepted all year. */
   closesAt: string | null;
 }
+
+/** What staff see. The public never sees a draft. */
+export interface ManagedProgramme extends Omit<FundingProgramme, "status"> {
+  status: FundingProgramme["status"] | "DRAFT";
+  applications: number;
+}
+
+/** Without an id it is a new programme. */
+export type ProgrammeInput = Omit<ManagedProgramme, "id" | "applications"> & {
+  id?: string;
+};
 
 export type FundingStatus =
   | "DRAFT"
@@ -35,4 +48,44 @@ export interface FundingApplication {
   business: { id: string; name: string };
   /** Oldest first. The last entry matches `status`. */
   history: { status: FundingStatus; note: string | null; at: string }[];
+}
+
+/** Reviewers never see drafts. */
+export type SentStatus = Exclude<FundingStatus, "DRAFT">;
+
+/** An application in the reviewers' list. */
+export interface SentApplication extends FundingApplication {
+  status: SentStatus;
+  submittedAt: string | null;
+}
+
+/** One application with everything a reviewer needs. */
+export interface ApplicationDetails extends SentApplication {
+  applicant: Contact;
+  business: FundingApplication["business"] & {
+    category: string;
+    description: string | null;
+    yearsOperating: number | null;
+    employeeCount: number | null;
+    mainChallenge: string | null;
+    verificationStatus: Verification;
+  };
+  documents: RecordDocument[];
+}
+
+/** An empty status means all of them. */
+export interface ApplicationFilter {
+  status: SentStatus | "";
+  programmeId: string;
+  /** Part of the name of the business or the applicant. */
+  q: string;
+  page: number;
+  /** Rows on one page. The API takes 50 at most. */
+  limit: number;
+}
+
+export interface DecisionInput {
+  id: string;
+  status: SentStatus;
+  note: string | null;
 }

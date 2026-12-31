@@ -30,6 +30,8 @@
     }
   }
 }
+/* Buttons and fields are lower in dashboards than on the public pages. */
+@custom-variant dash (&:where(.dashboard, .dashboard *));
 @layer base {
   /* Keeps what gets focus on public pages out from under the sticky header. */
   #content,
@@ -52,6 +54,13 @@
     cursor: pointer;
   }
 }
+/* Still scrolls, but without a visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
 @utility stripes {
   background: repeating-linear-gradient(
     135deg,
@@ -65,6 +74,9 @@
 }
 .on-dark :is(a, button):focus-visible {
   outline-color: #fff;
+}
+.on-dark dialog :is(a, button):focus-visible {
+  outline-color: var(--color-forest);
 }
 button:disabled {
   opacity: 0.6;
@@ -92,7 +104,7 @@ button:disabled {
   .page {
     padding: 20px 14px;
   }
-  .page h1 {
+  .page h1[style] {
     font-size: 34px !important;
   }
 }

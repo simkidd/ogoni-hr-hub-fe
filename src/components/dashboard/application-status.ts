@@ -1,0 +1,14 @@
+import type { FundingStatus } from "@/interfaces/funding.interface";
+import type { Tone } from "./parts";
+
+export const applicationStatuses: Record<
+  FundingStatus,
+  [label: string, tone: Tone]
+> = {
+  DRAFT: ["Draft", "now"],
+  SUBMITTED: ["Submitted", "plain"],
+  UNDER_REVIEW: ["Under review", "now"],
+  SHORTLISTED: ["Shortlisted", "good"],
+  APPROVED: ["Approved", "done"],
+  REJECTED: ["Not approved", "bad"],
+};

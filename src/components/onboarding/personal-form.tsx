@@ -11,12 +11,14 @@ import { useLocations } from "@/hooks/queries/use-locations";
 import { useProfile } from "@/hooks/queries/use-profile";
 import type { MyProfile } from "@/interfaces/profile.interface";
 import { CommunitySelect } from "./community-select";
+import { phoneNumber } from "./fields";
 import { StepForm } from "./step-form";
 
 export const memberSteps = ["Account", "Personal", "Professional"];
 
 const schema = z.object({
   communityId: z.string().min(1, "Choose your community."),
+  phone: phoneNumber,
   gender: z.string(),
   currentLocation: z.string().trim().max(120),
 });
@@ -41,6 +43,7 @@ function Form({ profile }: { profile: MyProfile }) {
     resolver: zodResolver(schema),
     defaultValues: {
       communityId: profile.communityId ?? "",
+      phone: profile.phone,
       gender: profile.gender ?? "",
       currentLocation: profile.currentLocation ?? "",
     },
@@ -64,7 +67,13 @@ function Form({ profile }: { profile: MyProfile }) {
       onSubmit={submit}
     >
       <Field label="Full name" value={profile.fullName} readOnly />
-      <Field label="Phone" value={profile.phone} readOnly />
+      <Field
+        label="Phone"
+        type="tel"
+        autoComplete="tel"
+        error={errors.phone?.message}
+        {...register("phone")}
+      />
       <CommunitySelect
         label="Community"
         error={errors.communityId?.message}

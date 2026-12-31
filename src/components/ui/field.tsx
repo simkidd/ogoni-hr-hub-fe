@@ -14,7 +14,7 @@ export function Field({
     <label className="grid gap-1.5 text-sm font-semibold">
       {label}
       <input
-        className={`${control} min-h-12 ${controlBorder(error)}`}
+        className={`${control} min-h-12 dash:min-h-10 ${controlBorder(error)}`}
         aria-invalid={!!error}
         {...props}
       />
@@ -37,7 +37,7 @@ export function Select({
     <label className="grid gap-1.5 text-sm font-semibold">
       {label}
       <select
-        className={`${control} min-h-12 ${controlBorder(error)}`}
+        className={`${control} min-h-12 dash:min-h-10 ${controlBorder(error)}`}
         aria-invalid={!!error}
         {...props}
       >

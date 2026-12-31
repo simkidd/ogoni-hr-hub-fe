@@ -7,7 +7,7 @@ export function AppShell({ area, children }: { area: string; children: React.Rea
     <>
       <Header />
       <SectionTabs area={area} />
-      <main className="page">{children}</main>
+      <main className="page dashboard">{children}</main>
     </>
   );
 }
