@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function Page() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
@@ -299,18 +301,20 @@ export default function Page() {
         {"Portfolio"}
       </h2>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-        <div
-          data-picture-slot
-          style={{ width: "280px", height: "180px", background: "#E3EBE4" }}
-        >
-          {"Work photo"}
-        </div>
-        <div
-          data-picture-slot
-          style={{ width: "280px", height: "180px", background: "#E3EBE4" }}
-        >
-          {"Work photo"}
-        </div>
+        <Image
+          src="/photos/candidate-work-1.jpg"
+          alt="Wiring an electrical distribution board"
+          width={280}
+          height={180}
+          style={{ width: "280px", height: "180px", objectFit: "cover" }}
+        />
+        <Image
+          src="/photos/candidate-work-2.jpg"
+          alt="Testing a solar inverter with a digital multimeter"
+          width={280}
+          height={180}
+          style={{ width: "280px", height: "180px", objectFit: "cover" }}
+        />
         <div
           data-picture-slot
           style={{ width: "280px", height: "180px", background: "#E3EBE4" }}

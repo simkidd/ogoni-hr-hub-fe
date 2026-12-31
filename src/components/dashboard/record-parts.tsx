@@ -14,7 +14,7 @@ export function PanelHead({
 }: {
   icon?: React.ReactNode;
   title: React.ReactNode;
-  text: string;
+  text: React.ReactNode;
   onClose: () => void;
 }) {
   return (

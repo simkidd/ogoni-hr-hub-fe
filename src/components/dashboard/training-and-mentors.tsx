@@ -32,17 +32,12 @@ import {
   Tag,
   type Tone,
 } from "./parts";
+import {
+  canWithdraw,
+  opportunityStatuses,
+  StatementForm,
+} from "./statement-form";
 
-const courseStatuses: Record<
-  TrainingApplication["status"],
-  [label: string, tone: Tone]
-> = {
-  SUBMITTED: ["Applied", "plain"],
-  SHORTLISTED: ["Shortlisted", "now"],
-  ACCEPTED: ["You have a place", "done"],
-  REJECTED: ["Not selected", "bad"],
-  WITHDRAWN: ["Withdrawn", "plain"],
-};
 const requestStatuses: Record<
   MentorRequest["status"],
   [label: string, tone: Tone]
@@ -61,6 +56,7 @@ export function TrainingAndMentors() {
   const [course, setCourse] = useState<Training | null>(null);
   const [mentor, setMentor] = useState<Mentor | null>(null);
   const [leaving, setLeaving] = useState<TrainingApplication | null>(null);
+  const apply = useApplyForTraining();
   const withdraw = useWithdrawTraining();
   return (
     <>
@@ -186,7 +182,14 @@ export function TrainingAndMentors() {
         title={course ? `Apply for ${course.title}` : "Apply"}
         text={course ? courseFacts(course) : ""}
       >
-        {course && <ApplyForm id={course.id} onClose={() => setCourse(null)} />}
+        {course && (
+          <StatementForm
+            id={course.id}
+            label="Why do you want to join? (optional)"
+            apply={apply}
+            onClose={() => setCourse(null)}
+          />
+        )}
       </FormModal>
       <FormModal
         open={!!mentor}
@@ -234,7 +237,7 @@ function MyCourse({
   application: TrainingApplication;
   onWithdraw: () => void;
 }) {
-  const [label, tone] = courseStatuses[a.status];
+  const [label, tone] = opportunityStatuses[a.status];
   return (
     <li className={`${card} p-5`}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -244,7 +247,7 @@ function MyCourse({
         </div>
         <Tag tone={tone}>{label}</Tag>
       </div>
-      {(a.status === "SUBMITTED" || a.status === "SHORTLISTED") && (
+      {canWithdraw(a) && (
         <button
           type="button"
           aria-label={`Withdraw: ${a.training.title}`}
@@ -285,39 +288,6 @@ function Request({ request: r }: { request: MentorRequest }) {
       </div>
       <Tag tone={tone}>{label}</Tag>
     </li>
-  );
-}
-
-function ApplyForm({ id, onClose }: { id: string; onClose: () => void }) {
-  const { register, handleSubmit } = useForm({
-    defaultValues: { statement: "" },
-  });
-  const apply = useApplyForTraining();
-  return (
-    <ModalForm
-      submitLabel="Send application"
-      pending={apply.isPending}
-      onCancel={onClose}
-      onSubmit={handleSubmit(({ statement }) =>
-        apply.mutate(
-          { id, statement: statement.trim() },
-          {
-            onSuccess: () => {
-              toast.success("Application sent.");
-              onClose();
-            },
-          },
-        ),
-      )}
-    >
-      <div className="sm:col-span-2">
-        <TextArea
-          label="Why do you want to join? (optional)"
-          maxLength={2000}
-          {...register("statement")}
-        />
-      </div>
-    </ModalForm>
   );
 }
 

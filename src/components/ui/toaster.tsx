@@ -4,6 +4,10 @@ import { toast, Toaster as Sonner } from "sonner";
 /** Where to send a message that must show above an open modal. */
 export const MODAL_TOASTER = "modal";
 
+/** For `toasterId`: the toaster of the open modal, because the modal covers the normal one. */
+export const openToaster = () =>
+  document.querySelector("dialog[open]") ? MODAL_TOASTER : undefined;
+
 /** Without this, a message from a closed modal shows again in the next one. */
 export const clearModalToasts = () => {
   for (const t of toast.getToasts())

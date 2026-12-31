@@ -69,7 +69,11 @@ export default async function CentresPage({
             <NoResults hint="Try another LGA." clearHref="/centres" />
           )}
           <div className="grid gap-5">
-            <Photo label="Map of centre locations" className="aspect-square" />
+            <Photo
+              label="Map of centre locations"
+              src="/photos/centres-map.jpg"
+              className="aspect-square"
+            />
             <TextBlock title="Bring with you">
               Phone number, any identification, certificates and business
               details.

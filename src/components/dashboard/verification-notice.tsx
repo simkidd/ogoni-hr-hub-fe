@@ -1,12 +1,15 @@
 import { Clock, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { textLink } from "@/components/site/section";
+import type { MyProfile } from "@/interfaces/profile.interface";
 import type { Verification } from "@/interfaces/verification.interface";
 
-const messages: Record<
+type Messages = Record<
   Exclude<Verification, "VERIFIED">,
   [title: string, text: string]
-> = {
+>;
+
+const forBusiness: Messages = {
   PENDING: [
     "An officer is checking your business",
     "You can use your dashboard and apply for funding while you wait.",
@@ -20,14 +23,31 @@ const messages: Record<
     "It is not shown in the public directory. Your community centre can tell you why.",
   ],
 };
+const forPerson: Messages = {
+  PENDING: [
+    "An officer is checking your profile",
+    "You can use your dashboard and apply for jobs while you wait.",
+  ],
+  CHANGES_REQUESTED: [
+    "An officer asked you to change something",
+    "Saving your work card sends it back to be checked.",
+  ],
+  REJECTED: [
+    "Your profile was not approved",
+    "It is not shown in the public directory. Your community centre can help you.",
+  ],
+};
 
-/** Shows nothing for a verified business. */
-export function BusinessNotice({
+function Notice({
   status,
-  editHref,
+  messages,
+  note,
+  edit,
 }: {
   status: Verification;
-  editHref?: string;
+  messages: Messages;
+  note?: string | null;
+  edit?: { href: string; label: string };
 }) {
   if (status === "VERIFIED") return null;
   const [title, text] = messages[status];
@@ -38,12 +58,15 @@ export function BusinessNotice({
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} />
       <div>
         <p className="font-semibold">{title}</p>
+        {!waiting && note && (
+          <p className="mt-0.5 text-[15px]">The officer wrote: “{note}”</p>
+        )}
         <p className="mt-0.5 text-[15px]">{text}</p>
         {!waiting && (
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
-            {editHref && (
-              <Link href={editHref} className={textLink}>
-                Edit business
+            {edit && (
+              <Link href={edit.href} className={textLink}>
+                {edit.label}
               </Link>
             )}
             <Link href="/centres" className={textLink}>
@@ -55,3 +78,35 @@ export function BusinessNotice({
     </div>
   );
 }
+
+/** Shows nothing for a verified business. */
+export const BusinessNotice = ({
+  status,
+  editHref,
+}: {
+  status: Verification;
+  editHref?: string;
+}) => (
+  <Notice
+    status={status}
+    messages={forBusiness}
+    edit={editHref ? { href: editHref, label: "Edit business" } : undefined}
+  />
+);
+
+/** Shows nothing for a verified person, or before there is anything to check. */
+export const PersonNotice = ({
+  profile: { verification, work, lastReview },
+  editHref,
+}: {
+  profile: MyProfile;
+  editHref?: string;
+}) =>
+  work && (
+    <Notice
+      status={verification}
+      messages={forPerson}
+      note={lastReview?.note}
+      edit={editHref ? { href: editHref, label: "Edit work card" } : undefined}
+    />
+  );

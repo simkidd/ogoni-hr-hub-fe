@@ -20,3 +20,32 @@ export interface Job {
   postedAt: string | null;
   closesAt: string | null;
 }
+
+export interface JobApplication {
+  id: string;
+  status:
+    | "SUBMITTED"
+    | "SHORTLISTED"
+    | "INTERVIEW"
+    | "HIRED"
+    | "REJECTED"
+    | "WITHDRAWN";
+  submittedAt: string;
+  job: Job;
+}
+
+/** Empty means all of them. */
+export interface JobFilter {
+  q: string;
+  category: string;
+  location: string;
+  type: JobType | "";
+  page: number;
+  /** Rows on one page. The API takes 50 at most. */
+  limit: number;
+}
+
+export interface JobFilterOptions {
+  categories: { name: string; count: number }[];
+  locations: string[];
+}

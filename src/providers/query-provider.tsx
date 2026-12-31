@@ -6,16 +6,13 @@ import {
 } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { MODAL_TOASTER } from "@/components/ui/toaster";
+import { openToaster } from "@/components/ui/toaster";
 
 /** Every failed save or submit shows here, so forms do not show errors themselves. */
 const showError = ({ message }: Error) =>
   toast.error(message, {
     id: message, // the same error twice shows once
-    // An open modal covers the normal toasts.
-    toasterId: document.querySelector("dialog[open]")
-      ? MODAL_TOASTER
-      : undefined,
+    toasterId: openToaster(),
   });
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {

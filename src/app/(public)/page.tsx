@@ -86,9 +86,9 @@ export default async function HomePage() {
         </div>
         <div className="grid min-h-[320px] grid-cols-[1.5fr_1fr] grid-rows-2 gap-2 text-ink sm:min-h-[420px]">
           <Photo
-            label="Photo: artisan at work"
+            label="Photo: sponsor"
             className="row-span-2"
-            src="/photos/kabiur-rahman-riyad-ozD1yMPFwXE-unsplash.jpg"
+            src="/photos/img_2194.jpg"
             sizes="(min-width: 1024px) 30vw, 60vw"
             preload
           />
@@ -171,6 +171,7 @@ export default async function HomePage() {
           <div className="grid gap-10 lg:grid-cols-2">
             <Photo
               label={`Business photo: ${featured[0].name}`}
+              src="/photos/featured-business.jpg"
               className="min-h-[260px] sm:min-h-[400px]"
             />
             <RecordList>
@@ -254,6 +255,7 @@ export default async function HomePage() {
         </div>
         <Photo
           label="Photo: entrepreneur in her workshop"
+          src="/photos/entrepreneur-workshop.jpg"
           className="min-h-[300px] lg:min-h-[520px]"
         />
       </Section>
@@ -261,6 +263,7 @@ export default async function HomePage() {
       <section className="grid bg-ink text-white lg:grid-cols-[1fr_1.27fr]">
         <Photo
           label="Photo: diaspora professional mentoring"
+          src="/photos/diaspora-mentoring.jpg"
           className="min-h-[260px] text-ink lg:min-h-[420px]"
         />
         <div className="on-dark flex flex-col items-start justify-center px-5 py-14 sm:px-8 lg:px-[76px]">

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, TextArea } from "@/components/ui/field";
 import { useSendEnquiry } from "@/hooks/mutations/use-send-enquiry";
+import { useReady } from "@/hooks/use-ready";
 import type { EnquiryTarget } from "@/interfaces/public-actions.interface";
 
 const schema = z.object({
@@ -17,13 +18,14 @@ type Values = z.infer<typeof schema>;
 
 export function EnquiryForm({ target, onSent }: { target: EnquiryTarget; onSent?: () => void }) {
   const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
+  const ready = useReady();
   const send = useSendEnquiry();
   return (
     <form noValidate className="grid gap-4" onSubmit={handleSubmit((v) => send.mutate({ ...v, ...target }, { onSuccess: () => { toast.success("Enquiry sent. The reply will come to your email."); reset(); onSent?.(); } }))}>
       <Field label="Your name" autoComplete="name" error={errors.name?.message} {...register("name")} />
       <Field label="Your email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
       <TextArea label="Your enquiry" maxLength={1000} error={errors.message?.message} {...register("message")} />
-      <Button variant="forest" pending={send.isPending}>{send.isPending ? "Sending…" : "Send enquiry"}</Button>
+      <Button variant="forest" pending={send.isPending} disabled={!ready}>{send.isPending ? "Sending…" : "Send enquiry"}</Button>
     </form>
   );
 }
