@@ -6,13 +6,11 @@ import {
 } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { openToaster } from "@/components/ui/toaster";
 
 /** Every failed save or submit shows here, so forms do not show errors themselves. */
 const showError = ({ message }: Error) =>
   toast.error(message, {
     id: message, // the same error twice shows once
-    toasterId: openToaster(),
   });
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {

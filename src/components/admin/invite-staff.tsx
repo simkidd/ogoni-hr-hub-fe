@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
-import { MODAL_TOASTER } from "@/components/ui/toaster";
 import { useInviteStaff } from "@/hooks/mutations/use-invitation-actions";
 import { useRegistrationCentres } from "@/hooks/queries/use-centres";
 import { STAFF_JOIN, staffLabels } from "@/lib/roles";
@@ -75,14 +74,9 @@ export function InviteStaff({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() =>
                   navigator.clipboard.writeText(link).then(
+                    () => toast.success("Link copied."),
                     () =>
-                      toast.success("Link copied.", {
-                        toasterId: MODAL_TOASTER,
-                      }),
-                    () =>
-                      toast.error("Could not copy. Select the link instead.", {
-                        toasterId: MODAL_TOASTER,
-                      }),
+                      toast.error("Could not copy. Select the link instead."),
                   )
                 }
               >

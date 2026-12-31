@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Drawer } from "@/components/ui/drawer";
 import { Field, Select } from "@/components/ui/field";
-import { MODAL_TOASTER } from "@/components/ui/toaster";
 import { QueryState } from "@/components/ui/query-state";
 import { RecordTable } from "@/components/ui/record-table";
 import { TableSkeleton } from "@/components/ui/skeleton";
@@ -196,10 +195,7 @@ function CentrePanel({
               save.mutate(
                 { id: centre.id, ...v },
                 {
-                  onSuccess: () =>
-                    toast.success("Centre saved.", {
-                      toasterId: MODAL_TOASTER,
-                    }),
+                  onSuccess: () => toast.success("Centre saved."),
                 },
               ),
             )}
@@ -242,8 +238,7 @@ function Officers({ centre }: { centre: ManagedCentre }) {
   const free = officers.data?.items.filter(
     (o) => o.status === "ACTIVE" && !centre.officers.some((c) => c.id === o.id),
   );
-  const done = (text: string) =>
-    toast.success(text, { toasterId: MODAL_TOASTER });
+  const done = (text: string) => toast.success(text);
   return (
     <>
       {centre.officers.length ? (

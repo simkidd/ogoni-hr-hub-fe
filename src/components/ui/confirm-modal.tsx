@@ -2,7 +2,6 @@
 import { useId } from "react";
 import { useDialog } from "@/hooks/use-dialog";
 import { Button } from "./button";
-import { MODAL_TOASTER, Toaster } from "./toaster";
 
 /** Asks before something that is hard to undo. Cancel comes first, so it has the focus. */
 export function ConfirmModal({
@@ -63,7 +62,6 @@ export function ConfirmModal({
           {confirmLabel}
         </Button>
       </div>
-      {open && <Toaster id={MODAL_TOASTER} />}
     </dialog>
   );
 }

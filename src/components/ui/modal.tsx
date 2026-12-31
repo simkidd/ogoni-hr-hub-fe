@@ -1,6 +1,5 @@
 "use client";
 import { useDialog } from "@/hooks/use-dialog";
-import { MODAL_TOASTER, Toaster } from "./toaster";
 
 export function Modal({
   open,
@@ -24,7 +23,6 @@ export function Modal({
       <button className="mt-4 underline" onClick={onClose}>
         Close
       </button>
-      {open && <Toaster id={MODAL_TOASTER} />}
     </dialog>
   );
 }

@@ -11,7 +11,6 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ListFilters } from "@/components/ui/list-filters";
-import { MODAL_TOASTER } from "@/components/ui/toaster";
 import { QueryState } from "@/components/ui/query-state";
 import { DetailsSkeleton } from "@/components/ui/skeleton";
 import { useDecideFunding } from "@/hooks/mutations/use-decide-funding";
@@ -280,7 +279,6 @@ function Application({ id, onClose }: { id: string; onClose: () => void }) {
                 onSuccess: () =>
                   toast.success(
                     `${a.business.name}: ${applicationStatuses[status][0].toLowerCase()}.`,
-                    { toasterId: MODAL_TOASTER },
                   ),
               },
             )

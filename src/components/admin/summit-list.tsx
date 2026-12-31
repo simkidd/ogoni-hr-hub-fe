@@ -8,7 +8,6 @@ import { Drawer } from "@/components/ui/drawer";
 import { Select } from "@/components/ui/field";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { ListFilters } from "@/components/ui/list-filters";
-import { MODAL_TOASTER } from "@/components/ui/toaster";
 import { RowMenu } from "@/components/ui/row-menu";
 import {
   useClassifyRecord,
@@ -267,10 +266,7 @@ function RecordDetails({
               classify.mutate(
                 { id: r.id, category: e.target.value as SummitCategory },
                 {
-                  onSuccess: () =>
-                    toast.success("Group saved.", {
-                      toasterId: MODAL_TOASTER,
-                    }),
+                  onSuccess: () => toast.success("Group saved."),
                 },
               )
             }

@@ -2,7 +2,6 @@
 import { PanelHead } from "@/components/dashboard/record-parts";
 import { useDialog } from "@/hooks/use-dialog";
 import { Button } from "./button";
-import { MODAL_TOASTER, Toaster } from "./toaster";
 
 /** A form in the middle of the screen. A click beside it does not close it, so nothing typed is lost by accident. */
 export function FormModal({
@@ -29,7 +28,6 @@ export function FormModal({
         <>
           <PanelHead title={title} text={text} onClose={onClose} />
           {children}
-          <Toaster id={MODAL_TOASTER} />
         </>
       )}
     </dialog>
