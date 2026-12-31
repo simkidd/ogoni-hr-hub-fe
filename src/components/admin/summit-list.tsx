@@ -39,7 +39,7 @@ export function SummitList() {
       category: "",
       lga: "",
       page: 1,
-      limit: 24,
+      limit: 10,
     },
     {
       status: oneOf(Object.keys(summitStates)),

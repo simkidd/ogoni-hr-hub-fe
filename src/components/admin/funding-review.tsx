@@ -68,7 +68,7 @@ export function FundingReview() {
       programmeId: "",
       q: "",
       page: 1,
-      limit: 24,
+      limit: 10,
     },
     { status: oneOf(sentStatuses), programmeId: isUuid },
     ["status", "programmeId"],

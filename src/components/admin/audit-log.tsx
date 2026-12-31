@@ -27,7 +27,7 @@ export function AuditLog() {
       actorId: "",
       ...allTime,
       page: 1,
-      limit: 24,
+      limit: 10,
     },
     {
       action: oneOf(activityKinds.map(([value]) => value)),

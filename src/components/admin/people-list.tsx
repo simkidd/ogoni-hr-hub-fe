@@ -53,7 +53,7 @@ export function PeopleList() {
       lga: "",
       verification: "",
       page: 1,
-      limit: 24,
+      limit: 10,
     },
     {
       role: oneOf(Object.keys(memberLabels)),

@@ -24,7 +24,7 @@ export function VerificationQueue() {
       q: "",
       lga: "",
       page: 1,
-      limit: 24,
+      limit: 10,
     },
     { type: oneOf(Object.keys(kinds)) },
     ["type"],

@@ -78,7 +78,7 @@ function Staff() {
       group: "STAFF",
       q: "",
       page: 1,
-      limit: 24,
+      limit: 10,
     },
     // This list is for staff only.
     { group: () => false },

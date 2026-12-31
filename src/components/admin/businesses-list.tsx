@@ -23,7 +23,7 @@ export function BusinessesList() {
       lga: "",
       verification: "",
       page: 1,
-      limit: 24,
+      limit: 10,
     },
     { verification: oneOf(Object.keys(verifications)) },
   );
