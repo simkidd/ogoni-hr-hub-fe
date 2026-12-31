@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { useLogin } from "@/hooks/mutations/use-auth";
+import { useReady } from "@/hooks/use-ready";
 import type { DemoLogins } from "@/lib/demo-logins";
 
 const schema = z.object({
@@ -29,6 +30,7 @@ export function LoginForm({
     setValue,
     formState: { errors },
   } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
+  const ready = useReady();
   const login = useLogin(staff);
   const busy = login.isPending || login.isSuccess; // stays busy until the next page opens
   // Once signed in, proxy.ts sends a reload of this page to the right place.
@@ -63,7 +65,7 @@ export function LoginForm({
         error={errors.password?.message}
         {...register("password")}
       />
-      <Button pending={busy}>
+      <Button pending={busy} disabled={!ready}>
         {busy ? "Logging in…" : "Log in"}
       </Button>
       {!staff && (

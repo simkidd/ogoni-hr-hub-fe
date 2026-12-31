@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { useAcceptInvitation } from "@/hooks/mutations/use-invitation-actions";
+import { useReady } from "@/hooks/use-ready";
 import { STAFF_LOGIN } from "@/lib/roles";
 
 const schema = z
@@ -41,6 +42,7 @@ export function JoinForm({ token }: { token: string }) {
       confirmPassword: "",
     },
   });
+  const ready = useReady();
   const join = useAcceptInvitation();
   if (!token)
     return (
@@ -94,7 +96,12 @@ export function JoinForm({ token }: { token: string }) {
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}
       />
-      <Button pending={join.isPending || join.isSuccess}>Create account</Button>
+      <Button
+        pending={join.isPending || join.isSuccess}
+        disabled={!ready}
+      >
+        Create account
+      </Button>
     </form>
   );
 }

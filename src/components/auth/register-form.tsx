@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { PasswordField } from '@/components/ui/password-field';
 import { useRegister } from '@/hooks/mutations/use-auth';
+import { useReady } from '@/hooks/use-ready';
 import { firstStepFor } from '@/lib/roles';
 import { accountTypes } from '@/lib/api/auth.api';
 
@@ -26,6 +27,7 @@ type Values = z.infer<typeof schema>;
 export function RegisterForm() {
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { accountType: 'PROFESSIONAL' } });
   const router = useRouter();
+  const ready = useReady();
   const signup = useRegister();
   const busy = signup.isPending || signup.isSuccess; // stays busy until the next page opens
   const submit = handleSubmit(({ confirmPassword: _, ...input }) => signup.mutate(input, {
@@ -47,7 +49,7 @@ export function RegisterForm() {
       <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
       <PasswordField label="Password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
       <PasswordField label="Confirm password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
-      <Button pending={busy}>{busy ? 'Creating…' : 'Create account'}</Button>
+      <Button pending={busy} disabled={!ready}>{busy ? 'Creating…' : 'Create account'}</Button>
       <p>Already have an account? <Link href="/login" className="font-semibold text-forest underline underline-offset-4">Log in</Link></p>
     </form>
   );
