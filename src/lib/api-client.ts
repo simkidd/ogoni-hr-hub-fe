@@ -42,7 +42,8 @@ apiClient.interceptors.response.use(
   async (e) => {
     const config = axios.isAxiosError(e)
       ? (e.config as
-          (InternalAxiosRequestConfig & { retried?: boolean }) | undefined)
+          | (InternalAxiosRequestConfig & { retried?: boolean })
+          | undefined)
       : undefined;
     const expired =
       axios.isAxiosError(e) &&

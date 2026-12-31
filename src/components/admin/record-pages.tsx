@@ -31,13 +31,11 @@ export function RecordPages<Item extends { id: string }>({
       {() => {
         const { items, meta } = query.data!;
         return items.length ? (
-          <>
-            <RecordTable
-              columns={columns}
-              rows={items.map((item) => ({ id: item.id, ...row(item) }))}
-            />
-            <PageButtons meta={meta} onPage={onPage} />
-          </>
+          <RecordTable
+            columns={columns}
+            rows={items.map((item) => ({ id: item.id, ...row(item) }))}
+            footer={<PageButtons meta={meta} onPage={onPage} />}
+          />
         ) : meta.page > 1 ? (
           // An old address, or the last records of this page are gone.
           <div className="grid justify-items-start gap-3">

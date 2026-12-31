@@ -37,7 +37,11 @@ export function Messages() {
                   <Message key={e.id} enquiry={e} />
                 ))}
               </ul>
-              <PageButtons meta={enquiries.data!.meta} onPage={setPage} />
+              {enquiries.data!.meta.totalPages > 1 && (
+                <div className={card}>
+                  <PageButtons meta={enquiries.data!.meta} onPage={setPage} />
+                </div>
+              )}
             </>
           ) : (
             <Nothing>
