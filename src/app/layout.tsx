@@ -1,10 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import NextTopLoader from "nextjs-toploader";
 import { OfflineSupport } from "@/components/layout/offline-support";
 import { Toaster } from "@/components/ui/toaster";
 import { fontClasses } from "@/lib/fonts";
 import { QueryProvider } from "@/providers/query-provider";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#145c3a",
+};
 
 export const metadata: Metadata = {
   title: { default: "OGONI HR HUB", template: "%s | OGONI HR HUB" },

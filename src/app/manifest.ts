@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/login",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#f7f8f5",
+    theme_color: "#145c3a",
     icons: [
       { src: "/icons/app-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/app-512.png", sizes: "512x512", type: "image/png" },
@@ -22,6 +22,19 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
+      },
+    ],
+    // Shown when someone holds the app icon. proxy.ts sends each person to their own page.
+    shortcuts: [
+      {
+        name: "Dashboard",
+        url: "/login",
+        icons: [{ src: "/icons/shortcut-dashboard.png", sizes: "96x96" }],
+      },
+      {
+        name: "Messages",
+        url: "/login?open=messages",
+        icons: [{ src: "/icons/shortcut-messages.png", sizes: "96x96" }],
       },
     ],
   };

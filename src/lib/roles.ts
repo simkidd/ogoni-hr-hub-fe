@@ -47,6 +47,17 @@ const homes: [Role, string][] = [
 export const homeForRoles = (roles: Role[]) =>
   homes.find(([role]) => roles.includes(role))?.[1] ?? "/";
 
+const haveMessages = [
+  "/dashboard/entrepreneur",
+  "/dashboard/professional",
+  "/dashboard/artisan",
+];
+/** The messages page, or the dashboard for people without one. */
+export const messagesForRoles = (roles: Role[]) => {
+  const home = homeForRoles(roles);
+  return haveMessages.includes(home) ? `${home}/messages` : home;
+};
+
 /** Where a new account goes first. Employers and diaspora members have no onboarding steps yet. */
 export const firstStepFor = (role: Role) =>
   role === "ENTREPRENEUR"

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { canOpen } from "@/lib/access";
-import { homeForRoles, isStaff, safeNextPath, STAFF_JOIN, STAFF_LOGIN } from "@/lib/roles";
+import { homeForRoles, isStaff, messagesForRoles, safeNextPath, STAFF_JOIN, STAFF_LOGIN } from "@/lib/roles";
 import { readSession } from "@/lib/session-cookie";
 
 /** Decides who sees a page before it loads. The API still checks every request for data. */
@@ -13,6 +13,8 @@ export function proxy(request: NextRequest) {
   if (pathname === "/login" || pathname === "/register" || pathname === STAFF_LOGIN) {
     // A member may still open the staff login, to switch to a staff account.
     if (!roles || (pathname === STAFF_LOGIN && !isStaff(roles))) return NextResponse.next();
+    // The Messages shortcut on the app icon is the same for everyone.
+    if (searchParams.get("open") === "messages") return redirect(messagesForRoles(roles));
     return redirect(safeNextPath(searchParams.get("next"), origin) ?? homeForRoles(roles));
   }
   if (!roles) {

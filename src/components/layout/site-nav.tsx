@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { InstallButton } from "./install-button";
 
 type NavLink = readonly [label: string, href: string];
 const mainLinks: NavLink[] = [
@@ -154,11 +155,17 @@ export function SiteNav() {
               "text-muted",
             )}
           </div>
-          <div className="mt-auto grid grid-cols-2 gap-3">
-            <ButtonLink href="/login" variant="outline">
-              Sign in
-            </ButtonLink>
-            <ButtonLink href="/register">Register</ButtonLink>
+          <div className="mt-auto grid gap-3">
+            <InstallButton
+              icon
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded border border-rule bg-sage/50 px-4 text-sm font-semibold text-forest hover:bg-sage"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <ButtonLink href="/login" variant="outline">
+                Sign in
+              </ButtonLink>
+              <ButtonLink href="/register">Register</ButtonLink>
+            </div>
           </div>
         </nav>
       )}

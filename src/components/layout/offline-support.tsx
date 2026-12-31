@@ -13,6 +13,7 @@ const hideOffline = () => toast.dismiss("offline");
 /** Says when the connection is lost, and turns on public/sw.js for pages that cannot open without one. */
 export function OfflineSupport() {
   useEffect(() => {
+    if (!navigator.onLine) showOffline();
     window.addEventListener("offline", showOffline);
     window.addEventListener("online", hideOffline);
     return () => {
