@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { container } from "@/components/site/section";
+import { InstallButton } from "./install-button";
 import { Logo } from "./logo";
 
 const columns = {
@@ -21,6 +22,7 @@ export function SiteFooter() {
             <div key={title}>
               <h2 className="mb-2 font-display font-semibold">{title}</h2>
               <ul>{links.map(([label, href]) => <li key={href}><Link href={href} className="inline-block py-1.5 text-[15px] text-white/85 underline-offset-4 hover:text-white hover:underline">{label}</Link></li>)}</ul>
+              {title === "Account" && <InstallButton className="py-1.5 text-[15px] text-white/85 underline-offset-4 hover:text-white hover:underline" />}
             </div>
           ))}
         </nav>

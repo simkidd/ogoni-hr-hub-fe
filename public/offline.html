@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>You are offline | OGONI HR HUB</title>
+    <!-- Kept on the device by sw.js, so everything it needs is in this file, apart from the logo. -->
+    <style>
+      body {
+        margin: 0;
+        background: #f7f8f5;
+        color: #202a25;
+        font:
+          16px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        box-sizing: border-box;
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        max-width: 576px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0 auto;
+        padding: 48px 20px;
+      }
+      .name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 40px;
+        color: #145c3a;
+        font:
+          700 18px Manrope,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.03em;
+      }
+      h1 {
+        margin: 0;
+        font:
+          700 36px/1.15 Manrope,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.03em;
+      }
+      h1 + p {
+        margin: 12px 0 24px;
+        color: #55605a;
+      }
+      button {
+        min-height: 48px;
+        padding: 8px 24px;
+        border: 0;
+        border-radius: 4px;
+        background: #145c3a;
+        color: #fff;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0f4a2e;
+      }
+      button:focus-visible {
+        outline: 3px solid #145c3a;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="name">
+        <img src="/icons/app-192.png" alt="" width="40" height="40" />
+        OGONI HR HUB
+      </p>
+      <h1>You are offline</h1>
+      <p>Check your connection, then try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+      // Back online: opens the page they wanted.
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

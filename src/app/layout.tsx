@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import NextTopLoader from "nextjs-toploader";
+import { OfflineSupport } from "@/components/layout/offline-support";
 import { Toaster } from "@/components/ui/toaster";
 import { fontClasses } from "@/lib/fonts";
 import { QueryProvider } from "@/providers/query-provider";
@@ -8,6 +9,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "OGONI HR HUB", template: "%s | OGONI HR HUB" },
   description: "Connecting People, Skills, Businesses and Opportunities.",
+  // The name under the icon on an iPhone.
+  appleWebApp: { title: "OGONI HR HUB" },
 };
 
 export default function RootLayout({
@@ -32,6 +35,7 @@ export default function RootLayout({
         />
         <QueryProvider>{children}</QueryProvider>
         <Toaster />
+        <OfflineSupport />
       </body>
     </html>
   );

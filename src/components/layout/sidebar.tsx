@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Initials } from "@/components/dashboard/parts";
 import { Drawer } from "@/components/ui/drawer";
 import { useUiStore } from "@/stores/ui.store";
+import { InstallButton } from "./install-button";
 import { Logo } from "./logo";
 
 export interface MenuItem {
@@ -189,6 +190,11 @@ function MenuContent({
           </div>
         ))}
       </nav>
+      <InstallButton
+        icon
+        narrow={narrow}
+        className={`mx-3 mb-3 flex h-10 shrink-0 items-center gap-3 rounded text-sm font-medium -outline-offset-2 max-lg:h-11 ${narrow ? "justify-center" : "px-3"} ${look.item}`}
+      />
       <div
         className={`flex shrink-0 items-center gap-3 border-t py-3 ${look.line} ${narrow ? "flex-col px-2" : "px-4"}`}
       >
