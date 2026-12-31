@@ -7,8 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "OGONI HR HUB",
     short_name: "OGONI HR HUB",
     description: "Connecting People, Skills, Businesses and Opportunities.",
-    // Signed-in people are sent on to their dashboard by proxy.ts.
-    start_url: "/login",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#f7f8f5",
