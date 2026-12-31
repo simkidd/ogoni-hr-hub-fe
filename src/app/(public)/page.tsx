@@ -95,13 +95,14 @@ export default async function HomePage() {
           <Photo
             label="Photo: young graduate"
             imgClassName="object-top!"
-            src="/photos/1004265471.png"
+            src="/photos/1004265569.jpg"
             sizes="(min-width: 1024px) 18vw, 40vw"
           />
           <Photo
             label="Photo: market entrepreneur"
-            src="/photos/1004184982.jpg"
+            src="/photos/1004263161.jpg"
             sizes="(min-width: 1024px) 18vw, 40vw"
+            imgClassName="object-top!"
           />
         </div>
       </section>
