@@ -26,7 +26,12 @@ import { useAccounts } from "@/hooks/queries/use-directory";
 import { useLocations } from "@/hooks/queries/use-locations";
 import { placeOf } from "@/lib/format";
 import type { ManagedCentre } from "@/interfaces/directory.interface";
-import { PanelBody, PanelForm, PanelHead, Part } from "./record-parts";
+import {
+  PanelBody,
+  PanelForm,
+  PanelHead,
+  Part,
+} from "@/components/dashboard/record-parts";
 import { centreStates, choices, StateTag } from "./tags";
 
 const NEW = "new";

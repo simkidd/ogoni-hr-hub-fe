@@ -30,7 +30,13 @@ import type {
 } from "@/interfaces/funding.interface";
 import { Decision, type Choice } from "./decision";
 import { RecordPages } from "./record-pages";
-import { Documents, Facts, PanelBody, PanelHead, Part } from "./record-parts";
+import {
+  Documents,
+  Facts,
+  PanelBody,
+  PanelHead,
+  Part,
+} from "@/components/dashboard/record-parts";
 
 const no: Choice<SentStatus> = {
   status: "REJECTED",

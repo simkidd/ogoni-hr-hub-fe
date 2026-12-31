@@ -1,4 +1,7 @@
-import type { FundingStatus } from "@/interfaces/funding.interface";
+import type {
+  FundingApplication,
+  FundingStatus,
+} from "@/interfaces/funding.interface";
 import type { Tone } from "./parts";
 
 export const applicationStatuses: Record<
@@ -12,3 +15,12 @@ export const applicationStatuses: Record<
   APPROVED: ["Approved", "done"],
   REJECTED: ["Not approved", "bad"],
 };
+
+/** Sent, and nobody has decided yet. */
+export const inProgress = ({ status }: FundingApplication) =>
+  status === "SUBMITTED" ||
+  status === "UNDER_REVIEW" ||
+  status === "SHORTLISTED";
+
+export const sentAt = ({ history }: FundingApplication) =>
+  history.find((h) => h.status === "SUBMITTED")?.at;

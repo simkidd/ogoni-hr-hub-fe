@@ -7,7 +7,7 @@ import { useLogout } from "@/hooks/mutations/use-auth";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
 import { loginFor } from "@/lib/roles";
 
-/** Asks first, then signs out. `icon` is for the dark dashboard menu. */
+/** Asks first, then signs out. `icon` is for the side menu. */
 export function SignOutButton({ icon = false }: { icon?: boolean }) {
   const { data: user } = useCurrentUser();
   const [asking, setAsking] = useState(false);
@@ -27,7 +27,7 @@ export function SignOutButton({ icon = false }: { icon?: boolean }) {
               "aria-label": "Sign out",
               title: "Sign out",
               className:
-                "grid size-10 shrink-0 place-items-center rounded text-white/75 hover:bg-white/10 hover:text-white",
+                "grid size-10 shrink-0 place-items-center rounded opacity-75 hover:bg-current/10 hover:opacity-100",
             }
           : {
               className: "text-sm font-semibold underline underline-offset-4",

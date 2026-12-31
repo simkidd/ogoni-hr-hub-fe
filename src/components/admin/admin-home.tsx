@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Initials, PageHead, Tag } from "@/components/dashboard/parts";
+import { Box, Initials, PageHead, Tag } from "@/components/dashboard/parts";
 import { WorkCards } from "@/components/dashboard/work-cards";
 import { openApplications, sum } from "@/components/layout/staff-menu";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import {
 } from "@/lib/format";
 import type { VerificationItem } from "@/interfaces/verification.interface";
 import { CountBars, MonthColumns } from "./charts";
-import { Box, peopleByArea, peopleByRole, Totals } from "./report-parts";
+import { peopleByArea, peopleByRole, Totals } from "./report-parts";
 import { kinds, RecordPanel, waitingRef } from "./review-panel";
 
 export function AdminHome() {

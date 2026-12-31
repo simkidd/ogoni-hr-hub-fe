@@ -1,10 +1,14 @@
 "use client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import { textLink } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Field, TextArea } from "@/components/ui/field";
-import { Modal } from "@/components/ui/modal";
+import { FormModal, ModalForm } from "@/components/ui/form-modal";
 import { QueryState } from "@/components/ui/query-state";
 import {
   useApplyForTraining,
@@ -56,6 +60,8 @@ export function TrainingAndMentors() {
   const requests = useMentorRequests();
   const [course, setCourse] = useState<Training | null>(null);
   const [mentor, setMentor] = useState<Mentor | null>(null);
+  const [leaving, setLeaving] = useState<TrainingApplication | null>(null);
+  const withdraw = useWithdrawTraining();
   return (
     <>
       <PageHead
@@ -74,7 +80,11 @@ export function TrainingAndMentors() {
                 <Panel title="Your courses">
                   <ul className="grid gap-4">
                     {active.map((a) => (
-                      <MyCourse key={a.id} application={a} />
+                      <MyCourse
+                        key={a.id}
+                        application={a}
+                        onWithdraw={() => setLeaving(a)}
+                      />
                     ))}
                   </ul>
                 </Panel>
@@ -170,32 +180,40 @@ export function TrainingAndMentors() {
           );
         }}
       </QueryState>
-      <Modal
+      <FormModal
         open={!!course}
         onClose={() => setCourse(null)}
         title={course ? `Apply for ${course.title}` : "Apply"}
+        text={course ? courseFacts(course) : ""}
       >
-        {course && (
-          <ApplyForm
-            key={course.id}
-            id={course.id}
-            onDone={() => setCourse(null)}
-          />
-        )}
-      </Modal>
-      <Modal
+        {course && <ApplyForm id={course.id} onClose={() => setCourse(null)} />}
+      </FormModal>
+      <FormModal
         open={!!mentor}
         onClose={() => setMentor(null)}
         title={mentor ? `Ask ${mentor.name}` : "Ask"}
+        text="The mentor sees your phone number and email only after accepting."
       >
-        {mentor && (
-          <AskForm
-            key={mentor.id}
-            id={mentor.id}
-            onDone={() => setMentor(null)}
-          />
-        )}
-      </Modal>
+        {mentor && <AskForm id={mentor.id} onClose={() => setMentor(null)} />}
+      </FormModal>
+      <ConfirmModal
+        open={!!leaving}
+        title="Withdraw your application?"
+        text={`The organiser will no longer consider you for ${leaving?.training.title ?? "this course"}.`}
+        confirmLabel="Withdraw"
+        danger
+        pending={withdraw.isPending}
+        onClose={() => setLeaving(null)}
+        onConfirm={() =>
+          leaving &&
+          withdraw.mutate(leaving.id, {
+            onSuccess: () => {
+              toast.success("Application withdrawn.");
+              setLeaving(null);
+            },
+          })
+        }
+      />
     </>
   );
 }
@@ -209,8 +227,13 @@ const courseFacts = (c: Training) =>
     c.places !== null && `${c.places} places`,
   );
 
-function MyCourse({ application: a }: { application: TrainingApplication }) {
-  const withdraw = useWithdrawTraining();
+function MyCourse({
+  application: a,
+  onWithdraw,
+}: {
+  application: TrainingApplication;
+  onWithdraw: () => void;
+}) {
   const [label, tone] = courseStatuses[a.status];
   return (
     <li className={`${card} p-5`}>
@@ -225,12 +248,7 @@ function MyCourse({ application: a }: { application: TrainingApplication }) {
         <button
           type="button"
           aria-label={`Withdraw: ${a.training.title}`}
-          disabled={withdraw.isPending}
-          onClick={() =>
-            withdraw.mutate(a.id, {
-              onSuccess: () => toast.success("Application withdrawn."),
-            })
-          }
+          onClick={onWithdraw}
           className={`${textLink} mt-3 text-[15px]`}
         >
           Withdraw
@@ -270,74 +288,85 @@ function Request({ request: r }: { request: MentorRequest }) {
   );
 }
 
-const read = (form: HTMLFormElement, name: string) =>
-  String(new FormData(form).get(name) ?? "").trim();
-
-function ApplyForm({ id, onDone }: { id: string; onDone: () => void }) {
+function ApplyForm({ id, onClose }: { id: string; onClose: () => void }) {
+  const { register, handleSubmit } = useForm({
+    defaultValues: { statement: "" },
+  });
   const apply = useApplyForTraining();
   return (
-    <form
-      className="grid gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
+    <ModalForm
+      submitLabel="Send application"
+      pending={apply.isPending}
+      onCancel={onClose}
+      onSubmit={handleSubmit(({ statement }) =>
         apply.mutate(
-          { id, statement: read(e.currentTarget, "statement") },
+          { id, statement: statement.trim() },
           {
             onSuccess: () => {
               toast.success("Application sent.");
-              onDone();
+              onClose();
             },
           },
-        );
-      }}
+        ),
+      )}
     >
-      <TextArea
-        label="Why do you want to join? (optional)"
-        name="statement"
-        maxLength={2000}
-      />
-      <Button pending={apply.isPending}>
-        {apply.isPending ? "Sending…" : "Send application"}
-      </Button>
-    </form>
+      <div className="sm:col-span-2">
+        <TextArea
+          label="Why do you want to join? (optional)"
+          maxLength={2000}
+          {...register("statement")}
+        />
+      </div>
+    </ModalForm>
   );
 }
 
-function AskForm({ id, onDone }: { id: string; onDone: () => void }) {
+const question = z.object({
+  topic: z.string().trim().min(1, "Enter what you need advice on.").max(120),
+  message: z.string().trim().max(1000),
+});
+
+function AskForm({ id, onClose }: { id: string; onClose: () => void }) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(question),
+    defaultValues: { topic: "", message: "" },
+  });
   const ask = useAskMentor();
   return (
-    <form
-      className="grid gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
+    <ModalForm
+      submitLabel="Send request"
+      pending={ask.isPending}
+      onCancel={onClose}
+      onSubmit={handleSubmit((v) =>
         ask.mutate(
-          {
-            mentorId: id,
-            topic: read(e.currentTarget, "topic"),
-            message: read(e.currentTarget, "message"),
-          },
+          { mentorId: id, ...v },
           {
             onSuccess: () => {
               toast.success("Request sent. The mentor will answer it here.");
-              onDone();
+              onClose();
             },
           },
-        );
-      }}
+        ),
+      )}
     >
-      <Field
-        label="What do you need advice on?"
-        name="topic"
-        required
-        maxLength={120}
-      />
-      <TextArea label="Message (optional)" name="message" maxLength={1000} />
-      <p className="text-sm text-muted">
-        The mentor sees your phone number and email only after accepting.
-      </p>
-      <Button pending={ask.isPending}>
-        {ask.isPending ? "Sending…" : "Send request"}
-      </Button>
-    </form>
+      <div className="grid gap-4.5 sm:col-span-2">
+        <Field
+          label="What do you need advice on?"
+          maxLength={120}
+          error={errors.topic?.message}
+          {...register("topic")}
+        />
+        <TextArea
+          label="Message (optional)"
+          maxLength={1000}
+          error={errors.message?.message}
+          {...register("message")}
+        />
+      </div>
+    </ModalForm>
   );
 }

@@ -36,7 +36,7 @@ import {
   PanelBody,
   PanelHead,
   Part,
-} from "./record-parts";
+} from "@/components/dashboard/record-parts";
 import { StateTag, SuspendedTag, verifications } from "./tags";
 
 export const kinds = {

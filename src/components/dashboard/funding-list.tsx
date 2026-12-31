@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { FilterTabs } from "@/components/ui/filter-tabs";
 import { QueryState } from "@/components/ui/query-state";
 import {
   useMyApplications,
   useOpenProgrammes,
 } from "@/hooks/queries/use-funding";
+import { oneOf, useUrlFilter } from "@/hooks/use-url-filter";
 import {
   documentTypes,
   formatNaira,
@@ -15,8 +16,9 @@ import {
 import type { FundingProgramme } from "@/interfaces/funding.interface";
 import { card, Nothing, PageHead, Tag } from "./parts";
 
-const kinds: [value: FundingProgramme["type"] | "ALL", label: string][] = [
-  ["ALL", "All"],
+type Kind = FundingProgramme["type"] | "";
+const kinds: [value: Kind, label: string][] = [
+  ["", "All"],
   ["GRANT", "Grants"],
   ["LOAN", "Loans"],
 ];
@@ -24,52 +26,49 @@ const kinds: [value: FundingProgramme["type"] | "ALL", label: string][] = [
 export function FundingList() {
   const programmes = useOpenProgrammes();
   const applications = useMyApplications();
-  const [kind, setKind] = useState(kinds[0][0]);
+  const {
+    filter: { type },
+    change,
+  } = useUrlFilter<{ type: Kind }>(
+    { type: "" },
+    { type: oneOf(kinds.map(([value]) => value)) },
+  );
+  const ofKind = (kind: Kind) =>
+    programmes.data?.filter((p) => !kind || p.type === kind);
   return (
     <>
       <PageHead
         title="Funding"
         intro="Grants and loans that are taking applications now."
       />
+      <FilterTabs
+        value={type}
+        onChange={(type) => change({ type })}
+        tabs={kinds.map(([value, label]) => ({
+          value,
+          label,
+          count: ofKind(value)?.length,
+        }))}
+      />
       <QueryState queries={[programmes, applications]}>
         {() => {
-          const shown = programmes.data!.filter(
-            (p) => kind === "ALL" || p.type === kind,
-          );
-          return (
-            <>
-              <div role="group" aria-label="Type" className="flex gap-2">
-                {kinds.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={kind === value}
-                    onClick={() => setKind(value)}
-                    className="min-h-10 rounded border border-rule bg-white px-4 text-sm font-medium hover:border-forest aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {shown.length ? (
-                <ul className="grid gap-4 xl:grid-cols-2">
-                  {shown.map((p) => (
-                    <Programme
-                      key={p.id}
-                      programme={p}
-                      status={
-                        applications.data!.find(
-                          (a) =>
-                            a.programme.id === p.id && a.status !== "REJECTED",
-                        )?.status
-                      }
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <Nothing>Nothing is open here right now.</Nothing>
-              )}
-            </>
+          const shown = ofKind(type)!;
+          return shown.length ? (
+            <ul className="grid gap-4 xl:grid-cols-2">
+              {shown.map((p) => (
+                <Programme
+                  key={p.id}
+                  programme={p}
+                  status={
+                    applications.data!.find(
+                      (a) => a.programme.id === p.id && a.status !== "REJECTED",
+                    )?.status
+                  }
+                />
+              ))}
+            </ul>
+          ) : (
+            <Nothing>Nothing is open here right now.</Nothing>
           );
         }}
       </QueryState>
@@ -86,7 +85,7 @@ function Programme({
 }) {
   const deadline = fundingDeadline(p);
   return (
-    <li className={`${card} flex flex-col p-5 sm:p-6`}>
+    <li className={`${card} flex flex-col p-5`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-semibold tracking-[-0.01em]">

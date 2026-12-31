@@ -9,7 +9,7 @@ import { useSaveProgramme } from "@/hooks/mutations/use-save-programme";
 import { documentTypes, fundingTypes } from "@/lib/format";
 import type { DocumentType } from "@/interfaces/document.interface";
 import type { ManagedProgramme } from "@/interfaces/funding.interface";
-import { PanelForm, PanelHead } from "./record-parts";
+import { PanelForm, PanelHead } from "@/components/dashboard/record-parts";
 import { choices, programmeStates } from "./tags";
 
 const text = (max: number, message: string) =>

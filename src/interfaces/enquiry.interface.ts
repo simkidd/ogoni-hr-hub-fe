@@ -10,3 +10,11 @@ export interface Enquiry {
   /** Null when it was sent to the person, not to a business. */
   business: { id: string; name: string } | null;
 }
+
+/** An empty status means all of them. */
+export interface EnquiryFilter {
+  status: Enquiry["status"] | "";
+  page: number;
+  /** Messages on one page. The API takes 50 at most. */
+  limit: number;
+}

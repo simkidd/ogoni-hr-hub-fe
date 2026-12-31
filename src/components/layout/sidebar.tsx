@@ -9,17 +9,20 @@ import { Drawer } from "@/components/ui/drawer";
 import { useUiStore } from "@/stores/ui.store";
 import { Logo } from "./logo";
 
+export interface MenuItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  /** Things waiting there. Zero shows nothing. */
+  count?: number;
+  /** Only this page counts as current, not the pages under it. */
+  exact?: boolean;
+  /** For members: shown in the bar at the bottom of a phone. */
+  phoneBar?: boolean;
+}
 export interface MenuGroup {
   label?: string;
-  items: {
-    label: string;
-    href: string;
-    icon: LucideIcon;
-    /** Things waiting there. Zero shows nothing. */
-    count?: number;
-    /** Only this page counts as current, not the pages under it. */
-    exact?: boolean;
-  }[];
+  items: MenuItem[];
 }
 interface Props {
   groups: MenuGroup[];
@@ -27,41 +30,51 @@ interface Props {
   caption: string;
 }
 
-const isCurrent = (path: string, item: MenuGroup["items"][number]) =>
+/** Staff have the dark menu, members the light one. */
+const tones = {
+  dark: {
+    menu: "on-dark bg-ink text-white",
+    line: "border-white/12",
+    quiet: "text-white/70",
+    item: "text-white/85 hover:bg-white/10",
+    current: "bg-forest",
+  },
+  light: {
+    menu: "border-r border-rule bg-white text-ink",
+    line: "border-line",
+    quiet: "text-muted",
+    item: "hover:bg-sage",
+    current: "bg-sage text-forest",
+  },
+};
+type Tone = keyof typeof tones;
+
+export const isCurrent = (path: string, item: MenuItem) =>
   path === item.href || (!item.exact && path.startsWith(`${item.href}/`));
 
-/** The dark dashboard menu. It can be narrowed on computers. Phones get a white bar with a button that opens it. */
+export const MenuCount = ({
+  count = 0,
+  className,
+}: Pick<MenuItem, "count"> & { className: string }) =>
+  count > 0 && (
+    <span
+      className={`rounded-full bg-gold text-center font-semibold text-ink ${className}`}
+    >
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> waiting</span>
+    </span>
+  );
+
+/** The staff menu. Phones get a white bar with a button that opens it. */
 export function Sidebar(props: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const narrow = useUiStore((s) => s.sidebarNarrow);
-  const toggle = useUiStore((s) => s.toggleSidebar);
-  const Icon = narrow ? ChevronRight : ChevronLeft;
-  const label = narrow ? "Widen menu" : "Narrow menu";
   const page = props.groups
     .flatMap((group) => group.items)
     .find((item) => isCurrent(path, item));
   return (
     <>
-      <div
-        className={`on-dark sticky top-0 z-10 hidden h-dvh flex-col bg-ink text-white lg:flex ${narrow ? "w-18" : "w-60"}`}
-      >
-        <div className="flex h-16 shrink-0 items-center border-b border-white/12 px-4">
-          <Logo onDark symbolOnly={narrow} />
-        </div>
-        {/* Sits on the edge of the menu, so the logo always has its place. */}
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={label}
-          title={label}
-          className="absolute top-12.5 -right-3.5 grid size-7 place-items-center rounded-full border border-rule bg-white text-ink hover:border-forest hover:text-forest focus-visible:!outline-forest"
-        >
-          <Icon aria-hidden className="size-4" strokeWidth={2} />
-        </button>
-        <MenuContent {...props} narrow={narrow} />
-      </div>
-
+      <SideMenu {...props} tone="dark" />
       <div className="sticky top-0 z-20 flex h-15 items-center gap-2 border-b border-rule bg-white px-2 lg:hidden">
         <button
           type="button"
@@ -78,14 +91,36 @@ export function Sidebar(props: Props) {
         onClose={() => setOpen(false)}
         label="Menu"
         side="left"
-        className="on-dark bg-ink text-white"
+        className={tones.dark.menu}
       >
-        <div className="flex h-16 shrink-0 items-center border-b border-white/12 px-4">
-          <Logo onDark />
-        </div>
-        <MenuContent {...props} onOpen={() => setOpen(false)} />
+        <MenuContent {...props} tone="dark" onOpen={() => setOpen(false)} />
       </Drawer>
     </>
+  );
+}
+
+/** The menu beside the page on computers. It can be narrowed. */
+export function SideMenu({ tone, ...props }: Props & { tone: Tone }) {
+  const narrow = useUiStore((s) => s.sidebarNarrow);
+  const toggle = useUiStore((s) => s.toggleSidebar);
+  const Icon = narrow ? ChevronRight : ChevronLeft;
+  const label = narrow ? "Widen menu" : "Narrow menu";
+  return (
+    <div
+      className={`sticky top-0 z-10 hidden h-dvh flex-col lg:flex ${tones[tone].menu} ${narrow ? "w-18" : "w-60"}`}
+    >
+      {/* Sits on the edge of the menu, so the logo always has its place. */}
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={label}
+        title={label}
+        className="absolute top-12.5 -right-3.5 z-10 grid size-7 place-items-center rounded-full border border-rule bg-white text-ink hover:border-forest hover:text-forest focus-visible:!outline-forest"
+      >
+        <Icon aria-hidden className="size-4" strokeWidth={2} />
+      </button>
+      <MenuContent {...props} tone={tone} narrow={narrow} />
+    </div>
   );
 }
 
@@ -93,12 +128,19 @@ function MenuContent({
   groups,
   name,
   caption,
+  tone,
   narrow = false,
   onOpen,
-}: Props & { narrow?: boolean; onOpen?: () => void }) {
+}: Props & { tone: Tone; narrow?: boolean; onOpen?: () => void }) {
   const path = usePathname();
+  const look = tones[tone];
   return (
     <>
+      <div
+        className={`flex h-16 shrink-0 items-center border-b px-4 ${look.line}`}
+      >
+        <Logo onDark={tone === "dark"} symbolOnly={narrow} />
+      </div>
       <nav
         aria-label="Section"
         className="no-scrollbar flex-1 overflow-y-auto px-3 py-3"
@@ -107,14 +149,16 @@ function MenuContent({
           <div key={group.label ?? i}>
             {group.label &&
               (narrow ? (
-                <hr className="mx-2 my-2 border-white/15" />
+                <hr className={`mx-2 my-2 ${look.line}`} />
               ) : (
-                <p className="mt-2.5 mb-1 px-3 text-xs font-semibold text-white/65">
+                <p
+                  className={`mt-2.5 mb-1 px-3 text-xs font-semibold ${look.quiet}`}
+                >
                   {group.label}
                 </p>
               ))}
             {group.items.map((item) => {
-              const { label, href, icon: Icon, count = 0 } = item;
+              const { label, href, icon: Icon } = item;
               const current = isCurrent(path, item);
               return (
                 <Link
@@ -123,7 +167,7 @@ function MenuContent({
                   onClick={onOpen}
                   aria-current={current ? "page" : undefined}
                   title={narrow ? label : undefined}
-                  className={`relative flex h-10 items-center gap-3 rounded text-sm -outline-offset-2 max-lg:h-11 ${narrow ? "justify-center" : "px-3"} ${current ? "bg-forest font-semibold" : "font-medium text-white/85 hover:bg-white/10"}`}
+                  className={`relative flex h-10 items-center gap-3 rounded text-sm -outline-offset-2 max-lg:h-11 ${narrow ? "justify-center" : "px-3"} ${current ? `font-semibold ${look.current}` : `font-medium ${look.item}`}`}
                 >
                   <Icon
                     aria-hidden
@@ -131,14 +175,14 @@ function MenuContent({
                     strokeWidth={1.75}
                   />
                   <span className={narrow ? "sr-only" : ""}>{label}</span>
-                  {count > 0 && (
-                    <span
-                      className={`rounded-full bg-gold text-center font-semibold text-ink ${narrow ? "absolute top-0.5 right-0.5 min-w-4.5 px-1 text-[11px]" : "ml-auto min-w-6 px-1.5 py-0.5 text-xs"}`}
-                    >
-                      {count > 99 ? "99+" : count}
-                      <span className="sr-only"> waiting</span>
-                    </span>
-                  )}
+                  <MenuCount
+                    count={item.count}
+                    className={
+                      narrow
+                        ? "absolute top-0.5 right-0.5 min-w-4.5 px-1 text-[11px]"
+                        : "ml-auto min-w-6 px-1.5 py-0.5 text-xs"
+                    }
+                  />
                 </Link>
               );
             })}
@@ -146,13 +190,13 @@ function MenuContent({
         ))}
       </nav>
       <div
-        className={`flex shrink-0 items-center gap-3 border-t border-white/12 py-3 ${narrow ? "flex-col px-2" : "px-4"}`}
+        className={`flex shrink-0 items-center gap-3 border-t py-3 ${look.line} ${narrow ? "flex-col px-2" : "px-4"}`}
       >
         <Initials name={name} />
         {!narrow && (
           <div className="min-w-0 flex-1 text-sm leading-snug">
             <p className="truncate font-semibold">{name}</p>
-            <p className="text-white/75">{caption}</p>
+            <p className={`truncate ${look.quiet}`}>{caption}</p>
           </div>
         )}
         <SignOutButton icon />

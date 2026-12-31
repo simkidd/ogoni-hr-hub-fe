@@ -23,7 +23,12 @@ import {
 } from "@/lib/format";
 import type { ManagedProgramme } from "@/interfaces/funding.interface";
 import { ProgrammeForm } from "./programme-form";
-import { Facts, PanelBody, PanelHead, Part } from "./record-parts";
+import {
+  Facts,
+  PanelBody,
+  PanelHead,
+  Part,
+} from "@/components/dashboard/record-parts";
 import { choices, programmeStates, StateTag } from "./tags";
 
 type State = ManagedProgramme["status"];

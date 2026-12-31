@@ -16,7 +16,7 @@ import {
   type ColumnMap,
   type SummitField,
 } from "@/lib/summit";
-import { Facts } from "./record-parts";
+import { Facts } from "@/components/dashboard/record-parts";
 
 interface Sheet {
   name: string;

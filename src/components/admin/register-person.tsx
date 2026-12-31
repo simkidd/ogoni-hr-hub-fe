@@ -15,7 +15,7 @@ import { useLocations } from "@/hooks/queries/use-locations";
 import { accountTypes } from "@/lib/api/auth.api";
 import { memberLabels } from "@/lib/roles";
 import type { Centre } from "@/interfaces/location.interface";
-import { FormModal, ModalForm } from "./form-modal";
+import { FormModal, ModalForm } from "@/components/ui/form-modal";
 
 const schema = z.object({
   accountType: z.enum(accountTypes),

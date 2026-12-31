@@ -11,7 +11,12 @@ import { useInviteStaff } from "@/hooks/mutations/use-invitation-actions";
 import { useRegistrationCentres } from "@/hooks/queries/use-centres";
 import { STAFF_JOIN, staffLabels } from "@/lib/roles";
 import type { StaffRole } from "@/interfaces/directory.interface";
-import { PanelBody, PanelForm, PanelHead, Part } from "./record-parts";
+import {
+  PanelBody,
+  PanelForm,
+  PanelHead,
+  Part,
+} from "@/components/dashboard/record-parts";
 
 const jobs: Record<StaffRole, string> = {
   REGISTRATION_OFFICER: "Registers people and businesses at a centre.",

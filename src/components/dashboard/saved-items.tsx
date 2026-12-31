@@ -1,7 +1,6 @@
 "use client";
 import { Briefcase, X } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { textLink } from "@/components/site/section";
 import { QueryState } from "@/components/ui/query-state";
 import { useRemoveSaved } from "@/hooks/mutations/use-support-actions";
@@ -98,11 +97,7 @@ function SavedRow({ item: { id, person, job } }: { item: SavedItem }) {
         aria-label={`Remove ${title}`}
         title="Remove"
         disabled={remove.isPending}
-        onClick={() =>
-          remove.mutate(id, {
-            onSuccess: () => toast.success("Removed from your saved list."),
-          })
-        }
+        onClick={() => remove.mutate(id)}
         className="grid size-10 shrink-0 place-items-center rounded text-muted hover:bg-sage hover:text-ink"
       >
         <X aria-hidden className="size-5" />

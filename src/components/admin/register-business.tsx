@@ -20,7 +20,7 @@ import { usePeople } from "@/hooks/queries/use-directory";
 import { useLocations } from "@/hooks/queries/use-locations";
 import { joined, placeOf } from "@/lib/format";
 import type { Centre } from "@/interfaces/location.interface";
-import { FormModal, ModalForm } from "./form-modal";
+import { FormModal, ModalForm } from "@/components/ui/form-modal";
 import { CentreSelect, noCentre } from "./register-person";
 
 const schema = businessSchema.extend({

@@ -1,6 +1,6 @@
 "use client";
 import { applicationStatuses } from "@/components/dashboard/application-status";
-import { PageHead } from "@/components/dashboard/parts";
+import { Box, PageHead } from "@/components/dashboard/parts";
 import { Button } from "@/components/ui/button";
 import { ListFilters } from "@/components/ui/list-filters";
 import { PeriodSelect } from "@/components/ui/period-select";
@@ -18,7 +18,7 @@ import type {
   ReportSummary,
 } from "@/interfaces/report.interface";
 import { CountBars, MonthColumns } from "./charts";
-import { Box, peopleByArea, peopleByRole, Totals } from "./report-parts";
+import { peopleByArea, peopleByRole, Totals } from "./report-parts";
 
 const sections = (report: ReportSummary) => ({
   areas: peopleByArea(report),

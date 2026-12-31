@@ -1,89 +1,196 @@
 "use client";
-import { ButtonLink } from "@/components/ui/button";
+import { useState } from "react";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Drawer } from "@/components/ui/drawer";
+import { FilterTabs } from "@/components/ui/filter-tabs";
 import { QueryState } from "@/components/ui/query-state";
-import { useMyApplications } from "@/hooks/queries/use-funding";
-import { formatDate, formatNaira, joined } from "@/lib/format";
-import type { FundingApplication } from "@/interfaces/funding.interface";
+import { RecordTable } from "@/components/ui/record-table";
+import { DetailsSkeleton, TableSkeleton } from "@/components/ui/skeleton";
+import {
+  useFundingApplication,
+  useMyApplications,
+} from "@/hooks/queries/use-funding";
+import { oneOf, useUrlFilter } from "@/hooks/use-url-filter";
+import { formatNaira, formatRecent, joined } from "@/lib/format";
+import type {
+  FundingApplication,
+  FundingStatus,
+} from "@/interfaces/funding.interface";
 import { ApplicationProgress } from "./application-progress";
-import { applicationStatuses } from "./application-status";
-import { card, Nothing, PageHead, Tag } from "./parts";
+import { applicationStatuses, inProgress, sentAt } from "./application-status";
+import { Nothing, PageHead, Tag } from "./parts";
+import { Documents, PanelBody, PanelHead, Part } from "./record-parts";
+
+const tabs = {
+  "": { label: "All", has: () => true },
+  drafts: { label: "Drafts", has: (a) => a.status === "DRAFT" },
+  progress: { label: "In progress", has: inProgress },
+  decided: {
+    label: "Decided",
+    has: (a) => a.status === "APPROVED" || a.status === "REJECTED",
+  },
+} satisfies Record<
+  string,
+  { label: string; has: (a: FundingApplication) => boolean }
+>;
+type Tab = keyof typeof tabs;
+
+const amount = (n: number | null) =>
+  n === null ? "Not given" : formatNaira(n);
 
 export function FundingApplications() {
   const applications = useMyApplications();
+  const {
+    filter: { tab },
+    change,
+  } = useUrlFilter<{ tab: Tab }>(
+    { tab: "" },
+    { tab: oneOf(Object.keys(tabs)) },
+  );
+  const [selected, setSelected] = useState<FundingApplication | null>(null);
+  const all = applications.data ?? [];
   return (
     <>
-      <PageHead
-        title="Applications"
-        intro="Every funding application from your business, and where it is now."
-      >
+      <PageHead title="Applications" intro="Your funding requests and drafts.">
         <ButtonLink href="/dashboard/entrepreneur/funding" variant="outline">
           Find funding
         </ButtonLink>
       </PageHead>
-      <QueryState queries={[applications]}>
-        {() =>
-          applications.data!.length ? (
-            <ul className="grid gap-4">
-              {applications.data!.map((a) => (
-                <Application key={a.id} application={a} />
-              ))}
-            </ul>
+      <FilterTabs
+        value={tab}
+        onChange={(tab) => change({ tab })}
+        tabs={(Object.keys(tabs) as Tab[]).map((value) => ({
+          value,
+          label: tabs[value].label,
+          count: applications.data && all.filter(tabs[value].has).length,
+        }))}
+      />
+      <QueryState
+        queries={[applications]}
+        skeleton={<TableSkeleton rows={3} />}
+      >
+        {() => {
+          const shown = all.filter(tabs[tab].has);
+          return shown.length ? (
+            <RecordTable
+              columns={["Programme", "Business", "Amount", "Sent", "Status"]}
+              rows={shown.map((a) => {
+                const [label, tone] = applicationStatuses[a.status];
+                const sent = sentAt(a);
+                return {
+                  id: a.id,
+                  cells: [
+                    a.programme.name,
+                    a.business.name,
+                    amount(a.amountRequested),
+                    sent ? formatRecent(sent) : "Not sent",
+                    <Tag key="status" tone={tone}>
+                      {label}
+                    </Tag>,
+                  ],
+                  actions:
+                    a.status === "DRAFT" ? (
+                      <ButtonLink
+                        href="/applications/new/applicant"
+                        aria-label={`Finish draft: ${a.programme.name}`}
+                      >
+                        Finish
+                      </ButtonLink>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        aria-label={`View ${a.programme.name}`}
+                        onClick={() => setSelected(a)}
+                      >
+                        View
+                      </Button>
+                    ),
+                };
+              })}
+            />
           ) : (
             <Nothing>
-              You have not started an application yet. Open a programme to
-              begin.
+              {all.length
+                ? "No applications here."
+                : "You have not started an application yet. Open a programme to begin."}
             </Nothing>
-          )
-        }
+          );
+        }}
       </QueryState>
+      <Drawer
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        label="Funding application"
+      >
+        {selected && (
+          <Details application={selected} onClose={() => setSelected(null)} />
+        )}
+      </Drawer>
     </>
   );
 }
 
-function Application({ application: a }: { application: FundingApplication }) {
-  const [label, tone] = applicationStatuses[a.status];
-  const last = a.history.at(-1);
-  const draft = a.status === "DRAFT";
+const next: Partial<Record<FundingStatus, string>> = {
+  SUBMITTED:
+    "A reviewer will open your application. Each step shows here when it happens.",
+  UNDER_REVIEW:
+    "A reviewer is checking your business and documents. You will see the answer here.",
+  SHORTLISTED:
+    "Your application passed the first check. The decision comes next, and you will see it here.",
+  REJECTED: "You can apply for another programme.",
+};
+
+function Details({
+  application: a,
+  onClose,
+}: {
+  application: FundingApplication;
+  onClose: () => void;
+}) {
+  // The list has everything except the documents.
+  const details = useFundingApplication(a.id);
+  const note = a.history.at(-1)?.note;
   return (
-    <li className={`${card} p-5 sm:p-6`}>
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-2">
-        <div>
-          <h2 className="font-display text-lg font-semibold tracking-[-0.01em]">
-            {a.programme.name}
-          </h2>
-          <p className="mt-0.5 text-[15px] text-muted">
-            {joined(
-              ", ",
-              a.amountRequested !== null &&
-                `${formatNaira(a.amountRequested)} requested`,
-              a.business.name,
-              `reference ${a.reference}`,
-            )}
-          </p>
-        </div>
-        <Tag tone={tone}>{label}</Tag>
-      </div>
-      {draft ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
-          <p className="text-[15px]">
-            Started {formatDate(a.history[0].at)}. Nobody sees it until you
-            submit it.
-          </p>
-          <ButtonLink href="/applications/new/applicant">
-            Finish draft
-          </ButtonLink>
-        </div>
-      ) : (
-        <>
+    <>
+      <PanelHead
+        title={
+          a.amountRequested === null
+            ? "Funding application"
+            : `${formatNaira(a.amountRequested)} requested`
+        }
+        text={joined(", ", a.programme.name, a.reference)}
+        onClose={onClose}
+      />
+      <PanelBody>
+        <div className="pb-5">
           <ApplicationProgress history={a.history} />
-          {last?.note && (
-            <p className="mt-5 border-l-4 border-gold pl-4 text-[15px]">
+          {note && (
+            <p className="mt-4 border-l-4 border-gold pl-4 text-[15px]">
               <span className="font-semibold">Note from the reviewer:</span>{" "}
-              {last.note}
+              {note}
             </p>
           )}
-        </>
-      )}
-    </li>
+        </div>
+        {next[a.status] && (
+          <Part title="What happens next">
+            <p>{next[a.status]}</p>
+          </Part>
+        )}
+        <Part title="What the money is for">
+          <p>{a.purpose ?? "Not given."}</p>
+        </Part>
+        <Part title="Documents you sent">
+          <QueryState queries={[details]} skeleton={<DetailsSkeleton />}>
+            {() => <Documents documents={details.data!.documents} />}
+          </QueryState>
+        </Part>
+      </PanelBody>
+      <div className="border-t border-rule px-5 py-4 sm:px-6">
+        <ButtonLink href={`/funding/${a.programme.id}`} variant="outline">
+          View programme
+        </ButtonLink>
+      </div>
+    </>
   );
 }

@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { SessionGuard } from "@/components/auth/session-guard";
-import { MemberShell } from "@/components/layout/member-shell";
+import { EntrepreneurShell } from "@/components/layout/entrepreneur-shell";
+import { ListSkeleton } from "@/components/ui/skeleton";
 
 export default function EntrepreneurLayout({
   children,
@@ -8,7 +10,10 @@ export default function EntrepreneurLayout({
 }) {
   return (
     <SessionGuard>
-      <MemberShell kind="ENTREPRENEUR">{children}</MemberShell>
+      <EntrepreneurShell>
+        {/* The lists read their filters from the address, which is only known in the browser. */}
+        <Suspense fallback={<ListSkeleton />}>{children}</Suspense>
+      </EntrepreneurShell>
     </SessionGuard>
   );
 }

@@ -5,79 +5,95 @@ import { textLink } from "@/components/site/section";
 import { VerifiedBadge } from "@/components/site/verified-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
+import { DashboardSkeleton } from "@/components/ui/skeleton";
 import { useMyBusinesses } from "@/hooks/queries/use-businesses";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
-import { useEnquiries } from "@/hooks/queries/use-enquiries";
+import { useEnquiries, useNewMessages } from "@/hooks/queries/use-enquiries";
 import {
   useMyApplications,
   useOpenProgrammes,
 } from "@/hooks/queries/use-funding";
 import { useMentorRequests } from "@/hooks/queries/use-mentorship";
 import { useMyTraining } from "@/hooks/queries/use-training";
-import { formatDate, formatNaira, formatRecent, joined } from "@/lib/format";
+import {
+  formatDate,
+  formatNaira,
+  formatRecent,
+  greeting,
+  joined,
+} from "@/lib/format";
+import type { EnquiryFilter } from "@/interfaces/enquiry.interface";
 import type {
   FundingApplication,
-  FundingProgramme,
   FundingStatus,
 } from "@/interfaces/funding.interface";
 import { ApplicationProgress } from "./application-progress";
+import { inProgress, sentAt } from "./application-status";
 import { BusinessJourney, journeyStages } from "./business-journey";
-import {
-  IconBox,
-  Initials,
-  Item,
-  ItemList,
-  Nothing,
-  PageHead,
-  Panel,
-} from "./parts";
+import { Box, IconBox, Initials, Item, PageHead, Panel } from "./parts";
 import { BusinessNotice } from "./verification-notice";
+import { WorkCards } from "./work-cards";
 
 const base = "/dashboard/entrepreneur";
+/** "today" or "10 Dec", for the middle of a sentence. */
+const recently = (iso: string) =>
+  formatRecent(iso).replace(/^(Today|Yesterday)/, (day) => day.toLowerCase());
+const latestMessages: EnquiryFilter = { status: "", page: 1, limit: 3 };
 
 export function EntrepreneurDashboard() {
   const { data: user } = useCurrentUser();
   const businesses = useMyBusinesses();
   const applications = useMyApplications();
   const programmes = useOpenProgrammes();
-  const enquiries = useEnquiries(1, 3);
+  const enquiries = useEnquiries(latestMessages);
+  const newMessages = useNewMessages();
   const training = useMyTraining();
   const mentors = useMentorRequests();
-  const queries = [
-    businesses,
-    applications,
-    programmes,
-    enquiries,
-    training,
-    mentors,
-  ];
 
   return (
-    <QueryState queries={queries}>
+    <QueryState
+      queries={[
+        businesses,
+        applications,
+        programmes,
+        enquiries,
+        newMessages,
+        training,
+        mentors,
+      ]}
+      skeleton={<DashboardSkeleton />}
+    >
       {() => {
         const business = businesses.data![0];
         const mine = applications.data!;
         const open = programmes.data!.filter(
           (p) => !mine.some((a) => a.programme.id === p.id),
         );
+        const drafts = mine.filter((a) => a.status === "DRAFT");
+        const draftCloses = programmes.data!.find(
+          (p) => p.id === drafts[0]?.programme.id,
+        )?.closesAt;
+        const reviewing = mine.filter(inProgress);
+        const unread = newMessages.data!.meta.total;
+        const todo = unread + drafts.length;
+        const latest = mine.find((a) => a.status !== "DRAFT");
         return (
           <>
             <PageHead
-              title={
-                <>
-                  Welcome, {user?.fullName.split(" ")[0]}
-                  {business && <VerifiedBadge status={business.verification} />}
-                </>
-              }
+              title={`${greeting()}, ${user?.fullName.split(" ")[0]}`}
               intro={
-                business
-                  ? joined(
-                      ", ",
-                      business.name,
-                      business.category.toLowerCase(),
-                      business.community,
-                    )
-                  : "You have not added a business yet."
+                business ? (
+                  <>
+                    {business.name}
+                    <VerifiedBadge status={business.verification} />{" "}
+                    {joined(", ", business.category, business.community)}.{" "}
+                    {todo
+                      ? `${todo} ${todo === 1 ? "thing needs" : "things need"} action.`
+                      : "Nothing is waiting for you."}
+                  </>
+                ) : (
+                  "You have not added a business yet."
+                )
               }
             >
               <ButtonLink href={`${base}/funding`} variant="outline">
@@ -92,6 +108,50 @@ export function EntrepreneurDashboard() {
               />
             )}
 
+            <WorkCards
+              cards={[
+                {
+                  label: "New messages",
+                  count: unread,
+                  text: unread
+                    ? `From customers, newest ${recently(newMessages.data!.items[0].createdAt)}`
+                    : "You have read them all",
+                  href: `${base}/messages`,
+                },
+                {
+                  label:
+                    drafts.length === 1
+                      ? "Draft to finish"
+                      : "Drafts to finish",
+                  count: drafts.length,
+                  text: !drafts.length
+                    ? "Nothing to finish"
+                    : draftCloses
+                      ? `Closes ${formatDate(draftCloses)}`
+                      : `Started ${recently(drafts[0].history[0].at)}`,
+                  href: `${base}/applications?tab=drafts`,
+                },
+                {
+                  label: "In progress",
+                  count: reviewing.length,
+                  text: reviewing.length
+                    ? `Funding, sent ${recently(sentAt(reviewing[0])!)}`
+                    : "No application is being checked",
+                  href: `${base}/applications?tab=progress`,
+                },
+                {
+                  label: "Open programmes",
+                  count: open.length,
+                  text: open.length
+                    ? "You have not applied yet"
+                    : "Nothing new right now",
+                  href: `${base}/funding`,
+                },
+              ]}
+            />
+
+            {latest && <FundingPanel application={latest} />}
+
             <Panel title="Your business journey">
               <BusinessJourney
                 stages={journeyStages({
@@ -103,19 +163,14 @@ export function EntrepreneurDashboard() {
               />
             </Panel>
 
-            <FundingPanel
-              latest={mine.find((a) => a.status !== "DRAFT")}
-              open={open}
-            />
-
-            <div className="grid items-start gap-7 xl:grid-cols-2 xl:gap-5">
-              <Panel
+            <div className="grid items-start gap-4.5 xl:grid-cols-2">
+              <Box
                 title="Latest messages"
                 href={`${base}/messages`}
-                linkLabel="All messages"
+                link="All messages"
               >
                 {enquiries.data!.items.length ? (
-                  <ItemList>
+                  <ul className="-mb-4 divide-y divide-line border-t border-line">
                     {enquiries.data!.items.map((e) => (
                       <Item
                         key={e.id}
@@ -134,22 +189,22 @@ export function EntrepreneurDashboard() {
                         }
                       />
                     ))}
-                  </ItemList>
+                  </ul>
                 ) : (
-                  <Nothing>
+                  <p className="text-muted">
                     Messages from customers appear here.{" "}
                     {business?.isPublic === false &&
                       "Show your business in the public directory so they can find you."}
-                  </Nothing>
+                  </p>
                 )}
-              </Panel>
-              <Panel
+              </Box>
+              <Box
                 title="Funding open to you"
                 href={`${base}/funding`}
-                linkLabel="All funding"
+                link="All funding"
               >
                 {open.length ? (
-                  <ItemList>
+                  <ul className="-mb-4 divide-y divide-line border-t border-line">
                     {open.slice(0, 3).map((p) => (
                       <Item
                         key={p.id}
@@ -164,13 +219,13 @@ export function EntrepreneurDashboard() {
                         href={`/funding/${p.id}`}
                       />
                     ))}
-                  </ItemList>
+                  </ul>
                 ) : (
-                  <Nothing>
+                  <p className="text-muted">
                     There are no other open programmes right now.
-                  </Nothing>
+                  </p>
                 )}
-              </Panel>
+              </Box>
             </div>
           </>
         );
@@ -190,59 +245,35 @@ const headlines: Record<
   REJECTED: () => "This application was not approved",
 };
 
-/** The latest application, or an invitation to send the first one. */
-function FundingPanel({
-  latest,
-  open,
-}: {
-  latest?: FundingApplication;
-  open: FundingProgramme[];
-}) {
-  const status = latest?.status;
-  const note = latest?.history.at(-1)?.note;
+/** The latest application that was sent. */
+function FundingPanel({ application: a }: { application: FundingApplication }) {
+  if (a.status === "DRAFT") return null;
+  const note = a.history.at(-1)?.note;
   return (
-    <section className="on-dark rounded bg-forest p-5 text-white sm:p-7">
-      {latest && status && status !== "DRAFT" ? (
-        <>
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <div>
-              <p className="text-sm text-white/85">Funding application</p>
-              <h2 className="mt-1 font-display text-[26px] leading-tight font-bold tracking-[-0.02em]">
-                {headlines[status](formatNaira(latest.amountRequested ?? 0))}
-              </h2>
-              <p className="mt-1.5 text-white/85">
-                {latest.programme.name}, reference {latest.reference}
-              </p>
-            </div>
-            <Link
-              href={`${base}/applications`}
-              className={`${textLink} text-white`}
-            >
-              Track application
-            </Link>
-          </div>
-          {note && (
-            <p className="mt-4 max-w-3xl border-l-4 border-gold pl-4">{note}</p>
-          )}
-          <ApplicationProgress history={latest.history} onDark />
-        </>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-          <div>
-            <h2 className="font-display text-[26px] leading-tight font-bold tracking-[-0.02em]">
-              {open.length
-                ? `${open.length} funding ${open.length === 1 ? "programme is" : "programmes are"} open`
-                : "No funding programmes are open"}
-            </h2>
-            <p className="mt-1.5 text-white/85">
-              You have not submitted an application yet.
-            </p>
-          </div>
-          <ButtonLink href={`${base}/funding`} variant="onDark">
-            See programmes
-          </ButtonLink>
+    <section
+      aria-label="Latest application"
+      className="on-dark rounded bg-forest p-5 text-white"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        <div>
+          <p className="text-sm text-white/85">
+            {a.programme.name}, {a.reference}
+          </p>
+          <h2 className="mt-0.5 font-display text-[25px] leading-tight font-bold tracking-[-0.02em]">
+            {headlines[a.status](formatNaira(a.amountRequested ?? 0))}
+          </h2>
         </div>
+        <Link
+          href={`${base}/applications`}
+          className={`${textLink} text-[15px] text-white`}
+        >
+          Track application
+        </Link>
+      </div>
+      {note && (
+        <p className="mt-4 max-w-3xl border-l-4 border-gold pl-4">{note}</p>
       )}
+      <ApplicationProgress history={a.history} onDark />
     </section>
   );
 }

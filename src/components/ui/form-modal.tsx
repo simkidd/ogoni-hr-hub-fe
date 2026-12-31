@@ -1,8 +1,8 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import { MODAL_TOASTER, Toaster } from "@/components/ui/toaster";
+import { PanelHead } from "@/components/dashboard/record-parts";
 import { useDialog } from "@/hooks/use-dialog";
-import { PanelHead } from "./record-parts";
+import { Button } from "./button";
+import { MODAL_TOASTER, Toaster } from "./toaster";
 
 /** A form in the middle of the screen. A click beside it does not close it, so nothing typed is lost by accident. */
 export function FormModal({

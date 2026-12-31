@@ -1,14 +1,14 @@
 "use client";
 import { Mail, Phone } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
 import { textLink } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { useMarkEnquiry } from "@/hooks/mutations/use-support-actions";
 import { useEnquiries } from "@/hooks/queries/use-enquiries";
+import { useUrlFilter } from "@/hooks/use-url-filter";
 import { formatRecent, joined } from "@/lib/format";
-import type { Enquiry } from "@/interfaces/enquiry.interface";
+import type { Enquiry, EnquiryFilter } from "@/interfaces/enquiry.interface";
 import { PageButtons } from "./page-buttons";
 import { card, Initials, Nothing, PageHead, Tag, type Tone } from "./parts";
 
@@ -20,8 +20,12 @@ const statuses: Record<Enquiry["status"], [label: string, tone: Tone]> = {
 
 /** Enquiries sent from the public pages. The reply goes by email or phone, not through this site. */
 export function Messages() {
-  const [page, setPage] = useState(1);
-  const enquiries = useEnquiries(page);
+  const { filter, change } = useUrlFilter<EnquiryFilter>(
+    { status: "", page: 1, limit: 10 },
+    { status: () => false },
+  );
+  const enquiries = useEnquiries(filter);
+  const goTo = (page: number) => change({ page });
   return (
     <>
       <PageHead
@@ -39,10 +43,17 @@ export function Messages() {
               </ul>
               {enquiries.data!.meta.totalPages > 1 && (
                 <div className={card}>
-                  <PageButtons meta={enquiries.data!.meta} onPage={setPage} />
+                  <PageButtons meta={enquiries.data!.meta} onPage={goTo} />
                 </div>
               )}
             </>
+          ) : filter.page > 1 ? (
+            <div className="grid justify-items-start gap-3">
+              <Nothing>There is nothing on page {filter.page}.</Nothing>
+              <Button type="button" variant="outline" onClick={() => goTo(1)}>
+                Go to page 1
+              </Button>
+            </div>
           ) : (
             <Nothing>
               No messages yet. People write to you from your public page.
@@ -76,7 +87,7 @@ function Message({ enquiry: e }: { enquiry: Enquiry }) {
     </Button>
   );
   return (
-    <li className={`${card} p-5 sm:p-6`}>
+    <li className={`${card} p-5`}>
       <div className="flex items-start gap-3.5">
         <Initials name={e.name} />
         <div className="min-w-0 flex-1">

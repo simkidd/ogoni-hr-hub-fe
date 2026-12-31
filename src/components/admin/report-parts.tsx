@@ -1,37 +1,7 @@
-import Link from "next/link";
 import { card } from "@/components/dashboard/parts";
-import { textLink } from "@/components/site/section";
 import { formatNaira, formatNumber } from "@/lib/format";
 import { memberLabels } from "@/lib/roles";
 import type { ReportSummary } from "@/interfaces/report.interface";
-
-export function Box({
-  title,
-  href,
-  link,
-  children,
-}: {
-  title: string;
-  href?: string;
-  link?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className={`${card} min-w-0 p-5`}>
-      <div className="mb-3.5 flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-[19px] font-semibold tracking-[-0.02em]">
-          {title}
-        </h2>
-        {href && (
-          <Link href={href} className={`${textLink} shrink-0 text-[15px]`}>
-            {link}
-          </Link>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 export function Totals({ report }: { report: ReportSummary }) {
   const totals: [string, string][] = [

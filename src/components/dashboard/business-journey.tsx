@@ -8,7 +8,6 @@ import { card, Tag } from "./parts";
 
 interface Stage {
   title: string;
-  text: string;
   tasks: [label: string, done: boolean][];
   action?: { label: string; href: string };
 }
@@ -35,7 +34,6 @@ export function journeyStages({
   return [
     {
       title: "Set up",
-      text: "Your business profile",
       tasks: [
         ["Business added", !!business],
         ["Products listed", !!business?.products.length],
@@ -46,7 +44,6 @@ export function journeyStages({
     },
     {
       title: "Get verified",
-      text: "Checked by an officer",
       tasks: [
         ["Sent to an officer", !!business],
         ["Verified", verified],
@@ -54,7 +51,6 @@ export function journeyStages({
     },
     {
       title: "Get funded",
-      text: "Apply for a programme",
       tasks: [
         ["Application sent", sent],
         ["Funding approved", applications.some((a) => a.status === "APPROVED")],
@@ -67,7 +63,6 @@ export function journeyStages({
     },
     {
       title: "Grow",
-      text: "Learn and sell more",
       tasks: [
         ["Training course", training.some((t) => t.status === "ACCEPTED")],
         ["Mentor", mentors.some((m) => m.status === "ACCEPTED")],
@@ -82,34 +77,40 @@ export function BusinessJourney({ stages }: { stages: Stage[] }) {
   const done = ({ tasks }: Stage) => tasks.every(([, ok]) => ok);
   const at = stages.findIndex((stage) => !done(stage));
   return (
-    <ol className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+    <ol
+      className={`${card} grid overflow-hidden max-xl:sm:grid-cols-2 xl:grid-cols-4`}
+    >
       {stages.map((stage, i) => (
         <li
           key={stage.title}
           aria-current={i === at ? "step" : undefined}
-          className={`${card} flex flex-col p-5 ${i === at ? "border-t-4 border-t-gold pt-[17px]" : ""}`}
+          // The lines between the stages. The outer ones are under the border of the card.
+          className={`-mt-px -ml-px flex flex-col items-start border-t border-l border-line p-5 ${i === at ? "bg-[#fbf4e2]" : ""}`}
         >
-          <div className="flex items-center justify-between gap-3">
-            {done(stage) ? (
-              <Tag tone="done">Done</Tag>
-            ) : i === at ? (
-              <Tag tone="now">You are here</Tag>
-            ) : (
-              <Tag>Next</Tag>
-            )}
-            <span className="text-[13px] text-muted">Stage {i + 1}</span>
-          </div>
-          <h3 className="mt-3.5 font-display text-[17px] font-semibold">
+          {done(stage) ? (
+            <Tag tone="good">Done</Tag>
+          ) : i === at ? (
+            <Tag tone="now">You are here</Tag>
+          ) : (
+            <Tag>Next</Tag>
+          )}
+          <h3 className="mt-2.5 mb-2 font-display text-base font-semibold">
             {stage.title}
           </h3>
-          <p className="mt-1 text-[15px] text-muted">{stage.text}</p>
-          <ul className="mt-3 grid gap-2 text-[15px]">
+          <ul className="grid gap-1.5 text-[15px]">
             {stage.tasks.map(([label, ok]) => (
-              <li key={label} className="flex items-center gap-2.5">
+              <li
+                key={label}
+                className={`flex items-center gap-2.5 ${ok ? "" : "text-muted"}`}
+              >
                 {ok ? (
-                  <Check aria-hidden className="size-5 text-forest" />
+                  <Check
+                    aria-hidden
+                    className="size-4.5 text-forest"
+                    strokeWidth={3}
+                  />
                 ) : (
-                  <Circle aria-hidden className="size-5 text-muted" />
+                  <Circle aria-hidden className="size-4.5" />
                 )}
                 {label}
                 <span className="sr-only">{ok ? "(done)" : "(not yet)"}</span>

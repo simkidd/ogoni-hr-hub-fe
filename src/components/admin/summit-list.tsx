@@ -26,7 +26,12 @@ import type {
   SummitStatus,
 } from "@/interfaces/summit.interface";
 import { RecordPages } from "./record-pages";
-import { Facts, PanelBody, PanelHead, Part } from "./record-parts";
+import {
+  Facts,
+  PanelBody,
+  PanelHead,
+  Part,
+} from "@/components/dashboard/record-parts";
 import { choices, StateTag, summitStates } from "./tags";
 
 type Decision = { record: SummitRecord; action: "MERGE" | "KEEP_BOTH" };

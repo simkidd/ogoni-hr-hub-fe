@@ -12,9 +12,13 @@ import {
 import { FactList } from "@/components/site/record-list";
 import { textLink } from "@/components/site/section";
 import { VerifiedBadge } from "@/components/site/verified-badge";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { FormModal, ModalForm } from "@/components/ui/form-modal";
 import { QueryState } from "@/components/ui/query-state";
-import { useUpdateBusiness } from "@/hooks/mutations/use-save-business";
+import {
+  useCreateBusiness,
+  useUpdateBusiness,
+} from "@/hooks/mutations/use-save-business";
 import { useMyBusinesses } from "@/hooks/queries/use-businesses";
 import { useLocations } from "@/hooks/queries/use-locations";
 import { useProfile } from "@/hooks/queries/use-profile";
@@ -28,21 +32,29 @@ export function MyBusinesses() {
   const businesses = useMyBusinesses();
   const locations = useLocations();
   const profile = useProfile();
+  const [open, setOpen] = useState<{ business?: MyBusiness } | null>(null);
+  const close = () => setOpen(null);
   return (
     <>
       <PageHead
         title="My business"
         intro="What customers and funders see, and how we reach you."
       >
-        <ButtonLink href="/onboarding/entrepreneur" variant="outline">
+        <Button type="button" variant="outline" onClick={() => setOpen({})}>
           Add a business
-        </ButtonLink>
+        </Button>
       </PageHead>
       <QueryState queries={[businesses, locations, profile]}>
         {() => (
           <>
             {businesses.data!.length ? (
-              businesses.data!.map((b) => <Business key={b.id} business={b} />)
+              businesses.data!.map((b) => (
+                <Business
+                  key={b.id}
+                  business={b}
+                  onEdit={() => setOpen({ business: b })}
+                />
+              ))
             ) : (
               <Nothing>You have not added a business yet.</Nothing>
             )}
@@ -52,18 +64,36 @@ export function MyBusinesses() {
           </>
         )}
       </QueryState>
+      <FormModal
+        open={!!open}
+        onClose={close}
+        title={open?.business ? `Edit ${open.business.name}` : "Add a business"}
+        text={
+          open?.business
+            ? "Customers and funders see these details."
+            : "An officer checks each new business."
+        }
+      >
+        {/* The list of communities must be there first, or the chosen one is lost. */}
+        {open && locations.data && (
+          <BusinessForm business={open.business} onClose={close} />
+        )}
+      </FormModal>
     </>
   );
 }
 
-function Business({ business: b }: { business: MyBusiness }) {
-  const [editing, setEditing] = useState(false);
-  if (editing)
-    return <EditForm business={b} onDone={() => setEditing(false)} />;
+function Business({
+  business: b,
+  onEdit,
+}: {
+  business: MyBusiness;
+  onEdit: () => void;
+}) {
   return (
     <>
       <BusinessNotice status={b.verification} />
-      <article className={`${card} p-5 sm:p-7`}>
+      <article className={`${card} p-5`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-bold tracking-[-0.02em]">
@@ -78,7 +108,7 @@ function Business({ business: b }: { business: MyBusiness }) {
             type="button"
             variant="outline"
             aria-label={`Edit ${b.name}`}
-            onClick={() => setEditing(true)}
+            onClick={onEdit}
           >
             Edit
           </Button>
@@ -161,12 +191,13 @@ const Chips = ({ items, empty }: { items: string[]; empty: string }) =>
     <p className="text-muted">{empty}</p>
   );
 
-function EditForm({
+/** Without a business it adds a new one. */
+function BusinessForm({
   business,
-  onDone,
+  onClose,
 }: {
-  business: MyBusiness;
-  onDone: () => void;
+  business?: MyBusiness;
+  onClose: () => void;
 }) {
   const {
     register,
@@ -177,51 +208,38 @@ function EditForm({
     resolver: zodResolver(businessSchema),
     defaultValues: businessDefaults(business),
   });
-  const save = useUpdateBusiness();
+  const create = useCreateBusiness();
+  const update = useUpdateBusiness();
   const renamed =
-    business.verification === "VERIFIED" &&
+    business?.verification === "VERIFIED" &&
     watch("name").trim() !== business.name;
+  const saved = (message: string) => ({
+    onSuccess: () => {
+      toast.success(message);
+      onClose();
+    },
+  });
   return (
-    <form
-      noValidate
-      className={`${card} p-5 sm:p-7`}
+    <ModalForm
+      submitLabel={business ? "Save changes" : "Add business"}
+      pending={create.isPending || update.isPending}
+      onCancel={onClose}
       onSubmit={handleSubmit((v) =>
-        save.mutate(
-          { id: business.id, ...v },
-          {
-            onSuccess: () => {
-              toast.success("Business saved.");
-              onDone();
-            },
-          },
-        ),
+        business
+          ? update.mutate({ id: business.id, ...v }, saved("Business saved."))
+          : create.mutate(
+              v,
+              saved("Business added. An officer will check it."),
+            ),
       )}
     >
-      <h2 className="mb-5 font-display text-2xl font-bold tracking-[-0.02em]">
-        Edit {business.name}
-      </h2>
-      <div className="grid items-start gap-5 sm:grid-cols-2">
-        <BusinessFields register={register} errors={errors} />
-      </div>
       {renamed && (
-        <p className="mt-5 text-[15px]">
+        <p className="rounded border border-gold bg-[#fdf6e6] px-4 py-3 text-[15px] sm:col-span-2">
           A new name must be checked by an officer, so your verified badge goes
           away until then.
         </p>
       )}
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button pending={save.isPending}>
-          {save.isPending ? "Saving…" : "Save changes"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={save.isPending}
-          onClick={onDone}
-        >
-          Cancel
-        </Button>
-      </div>
-    </form>
+      <BusinessFields register={register} errors={errors} />
+    </ModalForm>
   );
 }
