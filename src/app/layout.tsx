@@ -20,13 +20,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={fontClasses}>
-      <head>
-        {/* Only the signed-in screens that are not redesigned yet use these fonts. */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Space+Mono:wght@400;700&display=swap"
-        />
-      </head>
       <body>
         <NextTopLoader
           color="var(--color-gold)"
