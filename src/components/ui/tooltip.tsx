@@ -60,12 +60,13 @@ export function Tooltip({
       <Radix.Portal container={dialog}>
         <Radix.Content
           side={side}
-          // Those on the right belong to the side menu, and start outside it.
-          sideOffset={side === "right" ? 16 : 6}
+          // The arrow adds 5 more. Those on the right belong to the side menu, and start outside it.
+          sideOffset={side === "right" ? 11 : 2}
           collisionPadding={8}
           className="z-50 max-w-64 rounded bg-ink px-2.5 py-1.5 text-[13px] leading-snug font-medium break-words text-white shadow-[0_4px_12px_rgb(32_42_37/0.2)]"
         >
           {text}
+          <Radix.Arrow className="fill-ink" />
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>
