@@ -2,6 +2,7 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useId, useState, type ComponentProps } from "react";
 import { control, controlBorder } from "./field";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /** A password box with a button to show what was typed. */
 export function PasswordField({
@@ -26,14 +27,16 @@ export function PasswordField({
           aria-invalid={!!error}
           {...props}
         />
-        <button
-          type="button"
-          aria-label={`${shown ? "Hide" : "Show"} ${label.toLowerCase()}`}
-          onClick={() => setShown(!shown)}
-          className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded text-muted hover:text-forest"
-        >
-          <Icon aria-hidden className="size-5" />
-        </button>
+        <Tooltip text={shown ? "Hide" : "Show"}>
+          <button
+            type="button"
+            aria-label={`${shown ? "Hide" : "Show"} ${label.toLowerCase()}`}
+            onClick={() => setShown(!shown)}
+            className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded text-muted hover:text-forest"
+          >
+            <Icon aria-hidden className="size-5" />
+          </button>
+        </Tooltip>
       </div>
       {error && (
         <span role="alert" className="text-xs font-normal text-red-700">

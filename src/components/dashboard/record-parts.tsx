@@ -4,6 +4,7 @@ import { textLink } from "@/components/site/section";
 import { useOpenDocument } from "@/hooks/mutations/use-open-document";
 import { documentTypes, formatDate } from "@/lib/format";
 import type { Check, RecordDocument } from "@/interfaces/record.interface";
+import { CutText } from "@/components/ui/tooltip";
 
 /** The pieces of a side panel that shows one record. */
 export function PanelHead({
@@ -110,9 +111,9 @@ export function Documents({ documents }: { documents: RecordDocument[] }) {
           />
           <span className="min-w-0 flex-1">
             {documentTypes[d.type]}
-            <span className="block truncate text-sm text-muted">
+            <CutText as="span" className="block text-sm text-muted">
               {d.fileName}
-            </span>
+            </CutText>
           </span>
           <button
             type="button"

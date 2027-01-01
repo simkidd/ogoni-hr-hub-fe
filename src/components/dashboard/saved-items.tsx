@@ -8,6 +8,7 @@ import { useSavedItems } from "@/hooks/queries/use-saved-items";
 import { formatDate, joined } from "@/lib/format";
 import type { SavedItem } from "@/interfaces/saved-item.interface";
 import { IconBox, Initials, ItemList, Nothing, PageHead, Panel } from "./parts";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export function SavedItems() {
   const saved = useSavedItems();
@@ -92,16 +93,17 @@ function SavedRow({ item: { id, person, job } }: { item: SavedItem }) {
               )}
         </p>
       </div>
-      <button
-        type="button"
-        aria-label={`Remove ${title}`}
-        title="Remove"
-        disabled={remove.isPending}
-        onClick={() => remove.mutate(id)}
-        className="grid size-10 shrink-0 place-items-center rounded text-muted hover:bg-sage hover:text-ink"
-      >
-        <X aria-hidden className="size-5" />
-      </button>
+      <Tooltip text="Remove">
+        <button
+          type="button"
+          aria-label={`Remove ${title}`}
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(id)}
+          className="grid size-10 shrink-0 place-items-center rounded text-muted hover:bg-sage hover:text-ink"
+        >
+          <X aria-hidden className="size-5" />
+        </button>
+      </Tooltip>
     </li>
   );
 }

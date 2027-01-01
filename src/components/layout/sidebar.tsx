@@ -9,6 +9,7 @@ import { Drawer } from "@/components/ui/drawer";
 import { useUiStore } from "@/stores/ui.store";
 import { InstallButton } from "./install-button";
 import { Logo } from "./logo";
+import { CutText, Tooltip } from "@/components/ui/tooltip";
 
 export interface MenuItem {
   label: string;
@@ -111,15 +112,16 @@ export function SideMenu({ tone, ...props }: Props & { tone: Tone }) {
       className={`sticky top-0 z-10 hidden h-dvh flex-col lg:flex ${tones[tone].menu} ${narrow ? "w-18" : "w-60"}`}
     >
       {/* Sits on the edge of the menu, so the logo always has its place. */}
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={label}
-        title={label}
-        className="absolute top-12.5 -right-3.5 z-10 grid size-7 place-items-center rounded-full border border-rule bg-white text-ink hover:border-forest hover:text-forest focus-visible:!outline-forest"
-      >
-        <Icon aria-hidden className="size-4" strokeWidth={2} />
-      </button>
+      <Tooltip text={label} side="right">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={label}
+          className="absolute top-12.5 -right-3.5 z-10 grid size-7 place-items-center rounded-full border border-rule bg-white text-ink hover:border-forest hover:text-forest focus-visible:!outline-forest"
+        >
+          <Icon aria-hidden className="size-4" strokeWidth={2} />
+        </button>
+      </Tooltip>
       <MenuContent {...props} tone={tone} narrow={narrow} />
     </div>
   );
@@ -162,29 +164,33 @@ function MenuContent({
               const { label, href, icon: Icon } = item;
               const current = isCurrent(path, item);
               return (
-                <Link
+                <Tooltip
                   key={href}
-                  href={href}
-                  onClick={onOpen}
-                  aria-current={current ? "page" : undefined}
-                  title={narrow ? label : undefined}
-                  className={`relative flex h-10 items-center gap-3 rounded text-sm -outline-offset-2 max-lg:h-11 ${narrow ? "justify-center" : "px-3"} ${current ? `font-semibold ${look.current}` : `font-medium ${look.item}`}`}
+                  text={narrow ? label : undefined}
+                  side="right"
                 >
-                  <Icon
-                    aria-hidden
-                    className="size-5 shrink-0"
-                    strokeWidth={1.75}
-                  />
-                  <span className={narrow ? "sr-only" : ""}>{label}</span>
-                  <MenuCount
-                    count={item.count}
-                    className={
-                      narrow
-                        ? "absolute top-0.5 right-0.5 min-w-4.5 px-1 text-[11px]"
-                        : "ml-auto min-w-6 px-1.5 py-0.5 text-xs"
-                    }
-                  />
-                </Link>
+                  <Link
+                    href={href}
+                    onClick={onOpen}
+                    aria-current={current ? "page" : undefined}
+                    className={`relative flex h-10 items-center gap-3 rounded text-sm -outline-offset-2 max-lg:h-11 ${narrow ? "justify-center" : "px-3"} ${current ? `font-semibold ${look.current}` : `font-medium ${look.item}`}`}
+                  >
+                    <Icon
+                      aria-hidden
+                      className="size-5 shrink-0"
+                      strokeWidth={1.75}
+                    />
+                    <span className={narrow ? "sr-only" : ""}>{label}</span>
+                    <MenuCount
+                      count={item.count}
+                      className={
+                        narrow
+                          ? "absolute top-0.5 right-0.5 min-w-4.5 px-1 text-[11px]"
+                          : "ml-auto min-w-6 px-1.5 py-0.5 text-xs"
+                      }
+                    />
+                  </Link>
+                </Tooltip>
               );
             })}
           </div>
@@ -198,14 +204,18 @@ function MenuContent({
       <div
         className={`flex shrink-0 items-center gap-3 border-t py-3 ${look.line} ${narrow ? "flex-col px-2" : "px-4"}`}
       >
-        <Initials name={name} />
+        <Tooltip text={narrow ? name : undefined} side="right">
+          <span>
+            <Initials name={name} />
+          </span>
+        </Tooltip>
         {!narrow && (
           <div className="min-w-0 flex-1 text-sm leading-snug">
-            <p className="truncate font-semibold">{name}</p>
-            <p className={`truncate ${look.quiet}`}>{caption}</p>
+            <CutText className="font-semibold">{name}</CutText>
+            <CutText className={look.quiet}>{caption}</CutText>
           </div>
         )}
-        <SignOutButton look="icon" />
+        <SignOutButton look="icon" tipSide={narrow ? "right" : "top"} />
       </div>
     </>
   );

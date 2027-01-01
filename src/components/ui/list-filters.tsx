@@ -2,6 +2,7 @@
 import { RotateCcw, Search as SearchIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export const filterControl =
   "min-h-10 rounded border border-[#aeb7ae] bg-white px-3 text-sm";
@@ -89,15 +90,16 @@ export function ListFilters({
       ))}
       {children}
       {onReset && (
-        <button
-          type="button"
-          onClick={onReset}
-          aria-label="Reset filters"
-          title="Reset filters"
-          className="grid size-10 place-items-center rounded border border-[#aeb7ae] bg-white text-muted hover:border-forest hover:text-forest"
-        >
-          <RotateCcw aria-hidden className="size-4.5" strokeWidth={1.75} />
-        </button>
+        <Tooltip text="Reset filters">
+          <button
+            type="button"
+            onClick={onReset}
+            aria-label="Reset filters"
+            className="grid size-10 place-items-center rounded border border-[#aeb7ae] bg-white text-muted hover:border-forest hover:text-forest"
+          >
+            <RotateCcw aria-hidden className="size-4.5" strokeWidth={1.75} />
+          </button>
+        </Tooltip>
       )}
     </div>
   );

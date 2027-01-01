@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { PageMeta } from "@/lib/api-response";
 import { countOf, formatNumber } from "@/lib/format";
+import { Tooltip } from "@/components/ui/tooltip";
 
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -42,15 +43,17 @@ export function PageButtons({
         of {formatNumber(total)}
       </p>
       <nav aria-label="Pages" className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-label="Previous page"
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-          className={arrow}
-        >
-          <ChevronLeft aria-hidden className="size-4.5" />
-        </button>
+        <Tooltip text="Previous page">
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={page <= 1}
+            onClick={() => onPage(page - 1)}
+            className={arrow}
+          >
+            <ChevronLeft aria-hidden className="size-4.5" />
+          </button>
+        </Tooltip>
         <span className="px-2 text-sm text-muted tabular-nums sm:hidden">
           <span className={strong}>{page}</span> / {totalPages}
         </span>
@@ -76,15 +79,17 @@ export function PageButtons({
             </button>
           ),
         )}
-        <button
-          type="button"
-          aria-label="Next page"
-          disabled={page >= totalPages}
-          onClick={() => onPage(page + 1)}
-          className={arrow}
-        >
-          <ChevronRight aria-hidden className="size-4.5" />
-        </button>
+        <Tooltip text="Next page">
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={page >= totalPages}
+            onClick={() => onPage(page + 1)}
+            className={arrow}
+          >
+            <ChevronRight aria-hidden className="size-4.5" />
+          </button>
+        </Tooltip>
       </nav>
     </div>
   );

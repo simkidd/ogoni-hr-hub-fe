@@ -18,6 +18,7 @@ import {
   useInstallStore,
   type InstallSteps,
 } from "@/stores/install.store";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type Step = [text: string, Icon?: LucideIcon];
 
@@ -144,21 +145,18 @@ export function InstallButton({
   if (!possible) return null;
   return (
     <>
-      <button
-        type="button"
-        onClick={install}
-        title={narrow ? "Install app" : undefined}
-        className={className}
-      >
-        {icon && (
-          <Download
-            aria-hidden
-            className="size-5 shrink-0"
-            strokeWidth={1.75}
-          />
-        )}
-        <span className={narrow ? "sr-only" : ""}>Install app</span>
-      </button>
+      <Tooltip text={narrow ? "Install app" : undefined} side="right">
+        <button type="button" onClick={install} className={className}>
+          {icon && (
+            <Download
+              aria-hidden
+              className="size-5 shrink-0"
+              strokeWidth={1.75}
+            />
+          )}
+          <span className={narrow ? "sr-only" : ""}>Install app</span>
+        </button>
+      </Tooltip>
       {modal}
     </>
   );

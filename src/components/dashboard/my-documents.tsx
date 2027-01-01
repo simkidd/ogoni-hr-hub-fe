@@ -20,6 +20,7 @@ import { useMyDocuments } from "@/hooks/queries/use-documents";
 import { documentTypes, recently } from "@/lib/format";
 import type { MyDocument } from "@/interfaces/document.interface";
 import { Box } from "./parts";
+import { CutText } from "@/components/ui/tooltip";
 
 /** Certificates and ID, for the officer who checks this person. Employers do not see them. */
 export function MyDocuments() {
@@ -50,7 +51,9 @@ export function MyDocuments() {
                   />
                   <div className="min-w-0 flex-1 text-[15px]">
                     <p className="font-semibold">{documentTypes[d.type]}</p>
-                    <p className="truncate text-sm text-muted">{d.fileName}</p>
+                    <CutText className="text-sm text-muted">
+                      {d.fileName}
+                    </CutText>
                     <p className="text-sm text-muted">
                       {d.status === "VERIFIED"
                         ? "Checked"

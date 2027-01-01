@@ -2,6 +2,7 @@
 import { EllipsisVertical } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, type ToggleEvent } from "react";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export interface RowAction {
   label: string;
@@ -40,15 +41,17 @@ export function RowMenu({
 
   return (
     <>
-      <button
-        ref={button}
-        type="button"
-        popoverTarget={id}
-        aria-label={`Actions for ${name}`}
-        className="grid size-10 place-items-center rounded text-muted hover:bg-mist hover:text-ink"
-      >
-        <EllipsisVertical aria-hidden className="size-5" strokeWidth={1.75} />
-      </button>
+      <Tooltip text="Actions">
+        <button
+          ref={button}
+          type="button"
+          popoverTarget={id}
+          aria-label={`Actions for ${name}`}
+          className="grid size-10 place-items-center rounded text-muted hover:bg-mist hover:text-ink"
+        >
+          <EllipsisVertical aria-hidden className="size-5" strokeWidth={1.75} />
+        </button>
+      </Tooltip>
       <div
         ref={menu}
         id={id}

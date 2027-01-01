@@ -9,6 +9,7 @@ import { usePopover } from "@/hooks/use-popover";
 import { InstallBanner, InstallButton } from "./install-button";
 import { Logo } from "./logo";
 import { isCurrent, MenuCount, SideMenu, type MenuItem } from "./sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const menuRow =
   "flex min-h-11 w-full items-center gap-3 rounded px-3 text-[15px] font-medium hover:bg-sage";
@@ -33,33 +34,35 @@ export function MemberShell({
   const name = user?.fullName ?? "";
 
   return (
-    <div className="dashboard lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
-      <SideMenu
-        tone="light"
-        groups={[{ items }]}
-        name={name}
-        caption={caption}
-      />
-
-      <header className="sticky top-0 z-20 flex min-h-15 items-center justify-between border-b border-rule bg-white px-4 lg:hidden">
-        <Logo />
-        <AccountMenu name={name} caption={caption} />
-      </header>
-
-      {/* On phones the space at the bottom is for the bar, and for the install banner when it shows. */}
-      <main className="page w-full content-start max-lg:!pb-28 max-lg:has-[~aside]:!pb-52">
-        {children}
-      </main>
-
-      {path === items[0].href && (
-        <InstallBanner
-          text={installText}
-          className="bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
+    <TooltipProvider>
+      <div className="dashboard lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
+        <SideMenu
+          tone="light"
+          groups={[{ items }]}
+          name={name}
+          caption={caption}
         />
-      )}
-      {/* The key closes the menu when another page opens. */}
-      <PhoneBar key={path} path={path} items={items} />
-    </div>
+
+        <header className="sticky top-0 z-20 flex min-h-15 items-center justify-between border-b border-rule bg-white px-4 lg:hidden">
+          <Logo />
+          <AccountMenu name={name} caption={caption} />
+        </header>
+
+        {/* On phones the space at the bottom is for the bar, and for the install banner when it shows. */}
+        <main className="page w-full content-start max-lg:!pb-28 max-lg:has-[~aside]:!pb-52">
+          {children}
+        </main>
+
+        {path === items[0].href && (
+          <InstallBanner
+            text={installText}
+            className="bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
+          />
+        )}
+        {/* The key closes the menu when another page opens. */}
+        <PhoneBar key={path} path={path} items={items} />
+      </div>
+    </TooltipProvider>
   );
 }
 

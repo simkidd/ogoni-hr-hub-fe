@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { textLink } from "@/components/site/section";
+import { CutText } from "@/components/ui/tooltip";
 
 /** The pieces every member dashboard is made of. */
 export const card = "rounded border border-rule bg-white";
@@ -168,7 +169,7 @@ export function Item({
               title
             )}
           </h3>
-          {text && <p className="truncate text-sm text-muted">{text}</p>}
+          {text && <CutText className="text-sm text-muted">{text}</CutText>}
         </div>
         {aside && <div className="shrink-0 text-sm text-muted">{aside}</div>}
       </div>

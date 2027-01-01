@@ -14,6 +14,7 @@ import { useSavedItems } from "@/hooks/queries/use-saved-items";
 import { formatRecent } from "@/lib/format";
 import type { SavedItem } from "@/interfaces/saved-item.interface";
 import { PersonPanel } from "./person-panel";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type Person = NonNullable<SavedItem["person"]>;
 
@@ -53,16 +54,17 @@ export function SavedPeople() {
                   >
                     View
                   </Button>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${person.name}`}
-                    title="Remove"
-                    disabled={remove.isPending}
-                    onClick={() => remove.mutate(id)}
-                    className="-ml-2 grid size-10 shrink-0 place-items-center rounded text-muted hover:bg-sage hover:text-ink"
-                  >
-                    <X aria-hidden className="size-5" />
-                  </button>
+                  <Tooltip text="Remove">
+                    <button
+                      type="button"
+                      aria-label={`Remove ${person.name}`}
+                      disabled={remove.isPending}
+                      onClick={() => remove.mutate(id)}
+                      className="-ml-2 grid size-10 shrink-0 place-items-center rounded text-muted hover:bg-sage hover:text-ink"
+                    >
+                      <X aria-hidden className="size-5" />
+                    </button>
+                  </Tooltip>
                 </li>
               ))}
             </ItemList>

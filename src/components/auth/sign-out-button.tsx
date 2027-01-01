@@ -6,6 +6,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { useLogout } from "@/hooks/mutations/use-auth";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
 import { loginFor } from "@/lib/roles";
+import { Tooltip } from "@/components/ui/tooltip";
 
 const looks = {
   link: "text-sm font-semibold underline underline-offset-4",
@@ -19,9 +20,12 @@ const looks = {
 export function SignOutButton({
   look = "link",
   className = looks[look],
+  tipSide,
 }: {
   look?: keyof typeof looks;
   className?: string;
+  /** Where the name of the icon shows. */
+  tipSide?: "top" | "right";
 }) {
   const iconOnly = look === "icon";
   const { data: user } = useCurrentUser();
@@ -34,17 +38,18 @@ export function SignOutButton({
   };
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setAsking(true)}
-        title={iconOnly ? "Sign out" : undefined}
-        className={className}
-      >
-        {look !== "link" && (
-          <LogOut aria-hidden className="size-5" strokeWidth={1.75} />
-        )}
-        <span className={iconOnly ? "sr-only" : ""}>Sign out</span>
-      </button>
+      <Tooltip text={iconOnly ? "Sign out" : undefined} side={tipSide}>
+        <button
+          type="button"
+          onClick={() => setAsking(true)}
+          className={className}
+        >
+          {look !== "link" && (
+            <LogOut aria-hidden className="size-5" strokeWidth={1.75} />
+          )}
+          <span className={iconOnly ? "sr-only" : ""}>Sign out</span>
+        </button>
+      </Tooltip>
       <ConfirmModal
         open={asking}
         title="Sign out?"
