@@ -1,7 +1,7 @@
 export interface TableRow {
   id: string;
   /** The first cell is the name of the record. */
-  cells: [string, ...React.ReactNode[]];
+  cells: [React.ReactNode, ...React.ReactNode[]];
   /** What can be done with this row: a button or a `RowMenu`. */
   actions?: React.ReactNode;
 }

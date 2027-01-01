@@ -16,3 +16,29 @@ export interface Talent extends Place {
   availability: Availability;
   verification: Verification;
 }
+
+/** Someone with skills that an employer's open jobs ask for. */
+export interface MatchingTalent extends Talent {
+  matchingSkills: string[];
+}
+
+/** Empty means all of them. */
+export interface TalentFilter {
+  q: string;
+  occupation: string;
+  lga: string;
+  availability: Availability | "";
+  page: number;
+  limit: number;
+}
+
+export interface TalentMatchFilter {
+  jobId: string;
+  page: number;
+  limit: number;
+}
+
+export interface TalentFilterOptions {
+  occupations: string[];
+  lgas: string[];
+}

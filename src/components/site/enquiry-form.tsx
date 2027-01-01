@@ -16,8 +16,9 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-export function EnquiryForm({ target, onSent }: { target: EnquiryTarget; onSent?: () => void }) {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema) });
+/** `from` fills in who is writing. */
+export function EnquiryForm({ target, from, onSent }: { target: EnquiryTarget; from?: Pick<Values, "name" | "email">; onSent?: () => void }) {
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: "", email: "", message: "", ...from } });
   const ready = useReady();
   const send = useSendEnquiry();
   return (

@@ -1,9 +1,14 @@
 import { api } from "@/lib/api-client";
 import type {
+  Applicant,
+  ApplicantFilter,
+  ApplicantStatus,
   Job,
   JobApplication,
   JobFilter,
   JobFilterOptions,
+  JobInput,
+  MyJob,
 } from "@/interfaces/job.interface";
 
 export const jobApi = {
@@ -23,4 +28,17 @@ export const jobApi = {
     api.post(`/jobs/${id}/applications`, { coverNote }),
   withdraw: (applicationId: string) =>
     api.post(`/jobs/applications/${applicationId}/withdraw`),
+
+  // For employers.
+  mine: () => api.get<MyJob[]>("/jobs/mine"),
+  save: ({ id, ...input }: JobInput) =>
+    id ? api.patch<Job>(`/jobs/${id}`, input) : api.post<Job>("/jobs", input),
+  /** Longest waiting first. */
+  applicants: ({ jobId, ...rest }: ApplicantFilter) =>
+    api.page<Applicant>("/jobs/applicants", {
+      ...rest,
+      jobId: jobId || undefined,
+    }),
+  decide: ({ id, status }: { id: string; status: ApplicantStatus }) =>
+    api.post(`/jobs/applications/${id}/decision`, { status }),
 };

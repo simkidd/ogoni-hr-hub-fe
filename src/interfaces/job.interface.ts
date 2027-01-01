@@ -1,3 +1,5 @@
+import type { Place } from "@/interfaces/location.interface";
+import type { Availability } from "@/interfaces/talent.interface";
 import type { Verification } from "@/interfaces/verification.interface";
 
 export type JobType = "FULL_TIME" | "PART_TIME" | "CONTRACT" | "APPRENTICESHIP";
@@ -48,4 +50,52 @@ export interface JobFilter {
 export interface JobFilterOptions {
   categories: { name: string; count: number }[];
   locations: string[];
+}
+
+/** What an employer can answer, and "SUBMITTED" for not answered yet. */
+export type ApplicantStatus = Exclude<JobApplication["status"], "WITHDRAWN">;
+
+/** A job of the signed-in employer, with how many people applied. */
+export interface MyJob extends Job {
+  applications: number;
+  applicationsByStatus: Record<ApplicantStatus, number>;
+}
+
+/** With an `id` it changes that job and leaves out what stays the same. */
+export type JobInput = { id?: string } & Partial<
+  Omit<Job, "id" | "employer" | "postedAt">
+>;
+
+export interface Applicant {
+  id: string;
+  status: ApplicantStatus;
+  coverNote: string | null;
+  submittedAt: string;
+  job: Pick<Job, "id" | "title">;
+  person: Place & {
+    id: string;
+    fullName: string;
+    phone: string;
+    email: string;
+    verification: Verification;
+    skills: string[];
+    /** Missing when the person has not filled in any work details. */
+    occupation?: string;
+    yearsExperience?: number | null;
+    education?: string | null;
+    certification?: string | null;
+    workHistory?: string | null;
+    bio?: string | null;
+    employmentPreference?: JobType | null;
+    availability?: Availability;
+  };
+}
+
+/** An empty `jobId` means every job. */
+export interface ApplicantFilter {
+  q: string;
+  jobId: string;
+  status: ApplicantStatus;
+  page: number;
+  limit: number;
 }

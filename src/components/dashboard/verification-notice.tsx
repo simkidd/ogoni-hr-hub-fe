@@ -38,6 +38,21 @@ const forPerson: Messages = {
   ],
 };
 
+const forCompany: Messages = {
+  PENDING: [
+    "An officer is checking your company",
+    "You can post jobs and answer applicants while you wait.",
+  ],
+  CHANGES_REQUESTED: [
+    "An officer asked you to change something",
+    "Ask at your community centre what to change. Saving your company sends it back to be checked.",
+  ],
+  REJECTED: [
+    "Your company was not approved",
+    "Your jobs are hidden from everyone. Your community centre can tell you why.",
+  ],
+};
+
 function Notice({
   status,
   messages,
@@ -91,6 +106,21 @@ export const BusinessNotice = ({
     status={status}
     messages={forBusiness}
     edit={editHref ? { href: editHref, label: "Edit business" } : undefined}
+  />
+);
+
+/** Shows nothing for a verified company. */
+export const CompanyNotice = ({
+  status,
+  editHref,
+}: {
+  status: Verification;
+  editHref?: string;
+}) => (
+  <Notice
+    status={status}
+    messages={forCompany}
+    edit={editHref ? { href: editHref, label: "Edit company" } : undefined}
   />
 );
 

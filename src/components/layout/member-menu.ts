@@ -2,6 +2,7 @@ import {
   Award,
   Bookmark,
   Briefcase,
+  Building2,
   FileUser,
   GraduationCap,
   IdCard,
@@ -9,6 +10,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MessageSquare,
+  Search,
   Store,
   Users,
 } from "lucide-react";
@@ -157,4 +159,36 @@ export const professionalMenu = ({
     href: `${professional}/cv`,
     icon: FileUser,
   },
+];
+
+const employer = "/employer";
+
+export const employerMenu = ({
+  toReview,
+}: {
+  toReview: number;
+}): MenuItem[] => [
+  {
+    label: "Dashboard",
+    href: employer,
+    icon: LayoutDashboard,
+    exact: true,
+    phoneBar: true,
+  },
+  {
+    label: "Applicants",
+    href: `${employer}/applicants`,
+    icon: ListChecks,
+    count: toReview,
+    phoneBar: true,
+  },
+  { label: "Jobs", href: `${employer}/jobs`, icon: Briefcase, phoneBar: true },
+  {
+    label: "Find talent",
+    href: `${employer}/talent`,
+    icon: Search,
+    phoneBar: true,
+  },
+  { label: "Saved", href: `${employer}/saved`, icon: Bookmark },
+  { label: "My company", href: `${employer}/company`, icon: Building2 },
 ];
