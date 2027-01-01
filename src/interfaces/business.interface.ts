@@ -32,3 +32,19 @@ export interface BusinessInput {
   fundingInterests: string[];
   isPublic: boolean;
 }
+
+/** Empty means all of them. */
+export interface BusinessFilter {
+  q: string;
+  category: string;
+  lga: string;
+  community: string;
+  page: number;
+  limit: number;
+}
+
+export interface BusinessFilterOptions {
+  categories: string[];
+  /** Only those with a business in the directory. */
+  communities: { name: string; lga: string }[];
+}

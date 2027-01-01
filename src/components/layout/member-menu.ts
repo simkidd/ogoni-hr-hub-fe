@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Search,
   Store,
+  UserRound,
   Users,
 } from "lucide-react";
 import type { MenuItem } from "./sidebar";
@@ -191,4 +192,41 @@ export const employerMenu = ({
   },
   { label: "Saved", href: `${employer}/saved`, icon: Bookmark },
   { label: "My company", href: `${employer}/company`, icon: Building2 },
+];
+
+const diaspora = "/dashboard/diaspora";
+
+export const diasporaMenu = ({
+  adviceRequests,
+}: {
+  adviceRequests: number;
+}): MenuItem[] => [
+  {
+    label: "Dashboard",
+    href: diaspora,
+    icon: LayoutDashboard,
+    exact: true,
+    phoneBar: true,
+  },
+  {
+    label: "Mentoring",
+    href: `${diaspora}/mentoring`,
+    icon: Users,
+    count: adviceRequests,
+    phoneBar: true,
+  },
+  {
+    label: "Businesses",
+    href: `${diaspora}/businesses`,
+    icon: Store,
+    phoneBar: true,
+  },
+  {
+    label: "Find talent",
+    href: `${diaspora}/talent`,
+    icon: Search,
+    phoneBar: true,
+  },
+  { label: "Saved", href: `${diaspora}/saved`, icon: Bookmark },
+  { label: "My profile", href: `${diaspora}/profile`, icon: UserRound },
 ];

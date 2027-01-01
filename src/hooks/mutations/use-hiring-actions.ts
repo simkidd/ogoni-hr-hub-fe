@@ -2,7 +2,6 @@ import { toast } from "sonner";
 import { companyApi } from "@/lib/api/company.api";
 import { jobApi } from "@/lib/api/job.api";
 import type { CompanyInput } from "@/interfaces/company.interface";
-import { publicActionsApi } from "@/lib/api/public-actions.api";
 import { useRefreshingMutation } from "./use-refreshing-mutation";
 
 /** Open jobs decide who fits, so the matching people load again too. */
@@ -22,8 +21,3 @@ export const useSaveCompany = (isNew: boolean) =>
     "company",
     "hiring",
   );
-export const useSavePerson = () =>
-  useRefreshingMutation(async (personId: string) => {
-    await publicActionsApi.save({ personId });
-    toast.success("Person saved.");
-  }, "saved-items");

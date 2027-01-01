@@ -30,6 +30,8 @@ export interface MyProfile extends Place {
     availability: Availability;
     isPublic: boolean;
   } | null;
+  /** For people who live away from Ogoniland. */
+  diaspora: DiasporaInput | null;
   /** Percent. */
   completion: number;
 }
@@ -53,4 +55,13 @@ export interface WorkInput {
   employmentPreference: JobType | null;
   availability: Availability;
   isPublic: boolean;
+}
+
+export interface DiasporaInput {
+  country: string;
+  city: string | null;
+  profession: string | null;
+  organisation: string | null;
+  bio: string | null;
+  interests: string[];
 }

@@ -1,15 +1,10 @@
 "use client";
 import { useState } from "react";
-import {
-  Box,
-  Initials,
-  Nothing,
-  PageHead,
-  Panel,
-} from "@/components/dashboard/parts";
+import { Box, Nothing, PageHead, Panel } from "@/components/dashboard/parts";
 import { CompanyNotice } from "@/components/dashboard/verification-notice";
 import { WorkCards } from "@/components/dashboard/work-cards";
 import { VerifiedBadge } from "@/components/site/verified-badge";
+import { PersonLine } from "@/components/talent/person-line";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { RecordTable } from "@/components/ui/record-table";
@@ -255,45 +250,5 @@ export function EmployerDashboard() {
       />
       <PersonPanel person={person} onClose={() => setPerson(null)} />
     </>
-  );
-}
-
-function PersonLine({
-  name,
-  badge,
-  text,
-  aside,
-  action,
-  onOpen,
-}: {
-  name: string;
-  badge: React.ReactNode;
-  text: string;
-  aside?: string;
-  action: string;
-  onOpen: () => void;
-}) {
-  return (
-    <li className="flex items-center gap-3.5 py-4">
-      <Initials name={name} />
-      <div className="min-w-0 flex-1">
-        <h3 className="text-[15px] font-semibold">
-          {name}
-          {badge}
-        </h3>
-        <p className="text-sm text-muted">{text}</p>
-      </div>
-      {aside && (
-        <span className="text-sm text-muted max-sm:hidden">{aside}</span>
-      )}
-      <Button
-        type="button"
-        variant="outline"
-        aria-label={`${action} ${name}`}
-        onClick={onOpen}
-      >
-        {action}
-      </Button>
-    </li>
   );
 }

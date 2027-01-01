@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { enquiryApi } from "@/lib/api/enquiry.api";
 import { mentorshipApi } from "@/lib/api/mentorship.api";
+import { publicActionsApi } from "@/lib/api/public-actions.api";
 import { savedItemApi } from "@/lib/api/saved-item.api";
 import { scholarshipApi } from "@/lib/api/scholarship.api";
 import { trainingApi } from "@/lib/api/training.api";
@@ -14,6 +15,11 @@ export const useRemoveSaved = () =>
     await savedItemApi.remove(id);
     toast.success("Removed from your saved list.");
   }, "saved-items");
+export const useSavePerson = () =>
+  useRefreshingMutation(async (personId: string) => {
+    await publicActionsApi.save({ personId });
+    toast.success("Person saved.");
+  }, "saved-items");
 export const useApplyForTraining = () =>
   useRefreshingMutation(trainingApi.apply, "training");
 export const useWithdrawTraining = () =>
@@ -24,7 +30,22 @@ export const useWithdrawScholarship = () =>
   useRefreshingMutation(scholarshipApi.withdraw, "scholarships");
 export const useAskMentor = () =>
   useRefreshingMutation(mentorshipApi.ask, "mentorship");
+
+type Answer = Parameters<typeof mentorshipApi.answer>[0];
+const answered: Record<Answer["status"], (name: string) => string> = {
+  ACCEPTED: (name) =>
+    `Accepted. You and ${name} can now see each other's phone and email.`,
+  DECLINED: () => "Request declined.",
+  ENDED: (name) => `Mentoring with ${name} has ended.`,
+};
+/** Shows its own message, because the row that asked for it can be gone by then. */
 export const useAnswerRequest = () =>
-  useRefreshingMutation(mentorshipApi.answer, "mentorship");
+  useRefreshingMutation(
+    async ({ name, ...answer }: Answer & { name: string }) => {
+      await mentorshipApi.answer(answer);
+      toast.success(answered[answer.status](name));
+    },
+    "mentorship",
+  );
 export const useSaveMentorProfile = () =>
   useRefreshingMutation(mentorshipApi.saveProfile, "mentorship");

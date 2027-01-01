@@ -1,5 +1,6 @@
 import { api } from "@/lib/api-client";
 import type {
+  DiasporaInput,
   MyProfile,
   PersonalInput,
   WorkInput,
@@ -12,5 +13,7 @@ export const profileApi = {
     api.put<MyProfile>("/profiles/me/personal", input),
   saveWork: (input: WorkInput) =>
     api.put<MyProfile>("/profiles/me/work", input),
+  saveDiaspora: (input: DiasporaInput) =>
+    api.put<MyProfile>("/profiles/me/diaspora", input),
   locations: () => api.get<Lga[]>("/locations"),
 };

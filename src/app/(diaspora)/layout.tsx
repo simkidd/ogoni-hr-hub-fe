@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { SessionGuard } from "@/components/auth/session-guard";
-import { AppShell } from "@/components/layout/app-shell";
+import { DiasporaShell } from "@/components/layout/diaspora-shell";
+import { ListSkeleton } from "@/components/ui/skeleton";
 
 export default function DiasporaLayout({
   children,
@@ -8,7 +10,10 @@ export default function DiasporaLayout({
 }) {
   return (
     <SessionGuard>
-      <AppShell area="dia">{children}</AppShell>
+      <DiasporaShell>
+        {/* The lists read their filters from the address, which is only known in the browser. */}
+        <Suspense fallback={<ListSkeleton />}>{children}</Suspense>
+      </DiasporaShell>
     </SessionGuard>
   );
 }

@@ -9,11 +9,12 @@ import type {
 
 /** The public directory, for the browser. Public pages use `public-api.ts`. */
 export const talentApi = {
-  list: ({ occupation, lga, availability, ...rest }: TalentFilter) =>
+  list: ({ occupation, lga, community, availability, ...rest }: TalentFilter) =>
     api.page<Talent>("/talent", {
       ...rest,
       occupation: occupation || undefined,
       lga: lga || undefined,
+      community: community || undefined,
       availability: availability || undefined,
     }),
   /** People with skills this employer's open jobs ask for, best match first. Leaves out those who applied. */

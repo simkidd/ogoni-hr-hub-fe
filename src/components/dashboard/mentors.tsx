@@ -23,7 +23,7 @@ import type {
 } from "@/interfaces/mentorship.interface";
 import { card, Initials, Nothing, Panel, Tag, type Tone } from "./parts";
 
-const requestStatuses: Record<
+export const requestStatuses: Record<
   MentorRequest["status"],
   [label: string, tone: Tone]
 > = {
@@ -123,13 +123,8 @@ export function EndButton({ id, name }: { id: string; name: string }) {
         onClose={() => setAsking(false)}
         onConfirm={() =>
           answer.mutate(
-            { id, status: "ENDED" },
-            {
-              onSuccess: () => {
-                toast.success(`Mentoring with ${name} has ended.`);
-                setAsking(false);
-              },
-            },
+            { id, name, status: "ENDED" },
+            { onSuccess: () => setAsking(false) },
           )
         }
       />

@@ -27,6 +27,7 @@ export interface TalentFilter {
   q: string;
   occupation: string;
   lga: string;
+  community?: string;
   availability: Availability | "";
   page: number;
   limit: number;
@@ -41,4 +42,6 @@ export interface TalentMatchFilter {
 export interface TalentFilterOptions {
   occupations: string[];
   lgas: string[];
+  /** Only those with someone in the directory. */
+  communities: { name: string; lga: string }[];
 }

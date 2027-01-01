@@ -26,6 +26,7 @@ import type {
   AdviceRequest,
   MentorProfile,
 } from "@/interfaces/mentorship.interface";
+import type { Verification } from "@/interfaces/verification.interface";
 import {
   EndButton,
   MentorDirectory,
@@ -99,126 +100,124 @@ function GiveAdvice() {
   const profile = useProfile();
   const mentor = useMentorProfile();
   const requests = useAdviceRequests();
-  const [editing, setEditing] = useState(false);
-  const close = () => setEditing(false);
   return (
-    <>
-      <QueryState queries={[profile, mentor, requests]}>
-        {() => {
-          const mine = mentor.data!;
-          return (
-            <>
-              <Box title={mine ? "Your mentor profile" : "Offer your advice"}>
-                {mine ? (
-                  <div className="grid gap-2 text-[15px]">
-                    <p>
-                      <span className="font-semibold">You can help with:</span>{" "}
-                      {mine.expertise.join(", ")}
-                    </p>
-                    {mine.bio && <p>{mine.bio}</p>}
-                    <p>
-                      <Tag tone={mine.isAcceptingRequests ? "good" : "plain"}>
-                        {mine.isAcceptingRequests
-                          ? "Taking requests"
-                          : "Not taking requests"}
-                      </Tag>
-                    </p>
-                    {profile.data!.verification !== "VERIFIED" && (
-                      <p className="text-muted">
-                        People can find you after an officer approves your
-                        profile.
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-[15px] text-muted">
-                    Say what you know and how you can help. People who want
-                    advice send you a request, and you choose whom to accept.
-                    Your phone number and email are shown only to those you
-                    accept.
-                  </p>
-                )}
-                <Button
-                  type="button"
-                  variant={mine ? "outline" : "primary"}
-                  className="mt-4"
-                  onClick={() => setEditing(true)}
-                >
-                  {mine ? "Edit mentor profile" : "Become a mentor"}
-                </Button>
-              </Box>
-              {(mine || requests.data!.length > 0) && (
-                <Panel title="People asking you">
-                  {requests.data!.length ? (
-                    <RequestList>
-                      {requests.data!.map((r) => (
-                        <Received key={r.id} request={r} />
-                      ))}
-                    </RequestList>
-                  ) : (
-                    <Nothing>Nobody has asked for your advice yet.</Nothing>
-                  )}
-                </Panel>
+    <QueryState queries={[profile, mentor, requests]}>
+      {() => (
+        <>
+          <MentorProfileBox
+            mentor={mentor.data!}
+            verification={profile.data!.verification}
+          />
+          {(mentor.data || requests.data!.length > 0) && (
+            <Panel title="People asking you">
+              {requests.data!.length ? (
+                <RequestList>
+                  {requests.data!.map((r) => (
+                    <RequestLine key={r.id} request={r} person={r.mentee}>
+                      <div className="mt-3 flex flex-wrap gap-2.5 empty:hidden">
+                        <AnswerButtons request={r} />
+                      </div>
+                    </RequestLine>
+                  ))}
+                </RequestList>
+              ) : (
+                <Nothing>Nobody has asked for your advice yet.</Nothing>
               )}
-            </>
-          );
-        }}
-      </QueryState>
-      <FormModal
-        open={editing}
-        onClose={close}
-        title={mentor.data ? "Edit mentor profile" : "Become a mentor"}
-        text="This is what people see before they ask you."
-      >
-        {mentor.data !== undefined && (
-          <MentorForm profile={mentor.data} onClose={close} />
-        )}
-      </FormModal>
-    </>
+            </Panel>
+          )}
+        </>
+      )}
+    </QueryState>
   );
 }
 
-function Received({ request: r }: { request: AdviceRequest }) {
+/** What this person offers as a mentor, with changing it. */
+export function MentorProfileBox({
+  mentor: mine,
+  verification,
+}: {
+  /** Null until they offer advice. */
+  mentor: MentorProfile | null;
+  verification: Verification;
+}) {
+  const [editing, setEditing] = useState(false);
+  const close = () => setEditing(false);
+  return (
+    <Box title={mine ? "Your mentor profile" : "Offer your advice"}>
+      {mine ? (
+        <div className="grid gap-2 text-[15px]">
+          <p>
+            <span className="font-semibold">You can help with:</span>{" "}
+            {mine.expertise.join(", ")}
+          </p>
+          {mine.bio && <p>{mine.bio}</p>}
+          <p>
+            <Tag tone={mine.isAcceptingRequests ? "good" : "plain"}>
+              {mine.isAcceptingRequests
+                ? "Taking requests"
+                : "Not taking requests"}
+            </Tag>
+          </p>
+          {verification !== "VERIFIED" && (
+            <p className="text-muted">
+              People can find you after an officer approves your profile.
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="text-[15px] text-muted">
+          Say what you know and how you can help. People who want advice send
+          you a request, and you choose whom to accept. Your phone number and
+          email are shown only to those you accept.
+        </p>
+      )}
+      <Button
+        type="button"
+        variant={mine ? "outline" : "primary"}
+        className="mt-4"
+        onClick={() => setEditing(true)}
+      >
+        {mine ? "Edit mentor profile" : "Become a mentor"}
+      </Button>
+      <FormModal
+        open={editing}
+        onClose={close}
+        title={mine ? "Edit mentor profile" : "Become a mentor"}
+        text="This is what people see before they ask you."
+      >
+        <MentorForm profile={mine} onClose={close} />
+      </FormModal>
+    </Box>
+  );
+}
+
+/** Accept or decline a request, or end the mentoring. Shows nothing when it is over. */
+export function AnswerButtons({ request: r }: { request: AdviceRequest }) {
   const answer = useAnswerRequest();
   const [declining, setDeclining] = useState(false);
   const { name } = r.mentee;
+  if (r.status === "ACCEPTED") return <EndButton id={r.id} name={name} />;
+  if (r.status !== "PENDING") return null;
   return (
-    <RequestLine request={r} person={r.mentee}>
-      <div className="mt-3 flex flex-wrap gap-2.5 empty:hidden">
-        {r.status === "PENDING" && (
-          <>
-            <Button
-              type="button"
-              variant="forest"
-              aria-label={`Accept ${name}`}
-              pending={answer.isPending && !declining}
-              onClick={() =>
-                answer.mutate(
-                  { id: r.id, status: "ACCEPTED" },
-                  {
-                    onSuccess: () =>
-                      toast.success(
-                        `Accepted. You and ${name} can now see each other's phone and email.`,
-                      ),
-                  },
-                )
-              }
-            >
-              Accept
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              aria-label={`Decline ${name}`}
-              disabled={answer.isPending}
-              onClick={() => setDeclining(true)}
-            >
-              Decline
-            </Button>
-          </>
-        )}
-        {r.status === "ACCEPTED" && <EndButton id={r.id} name={name} />}
-      </div>
+    <>
+      <Button
+        type="button"
+        variant="forest"
+        aria-label={`Accept ${name}`}
+        pending={answer.isPending && !declining}
+        onClick={() => answer.mutate({ id: r.id, name, status: "ACCEPTED" })}
+      >
+        Accept
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        aria-label={`Decline ${name}`}
+        disabled={answer.isPending}
+        onClick={() => setDeclining(true)}
+      >
+        Decline
+      </Button>
       <ConfirmModal
         open={declining}
         title={`Decline ${name}?`}
@@ -229,17 +228,12 @@ function Received({ request: r }: { request: AdviceRequest }) {
         onClose={() => setDeclining(false)}
         onConfirm={() =>
           answer.mutate(
-            { id: r.id, status: "DECLINED" },
-            {
-              onSuccess: () => {
-                toast.success("Request declined.");
-                setDeclining(false);
-              },
-            },
+            { id: r.id, name, status: "DECLINED" },
+            { onSuccess: () => setDeclining(false) },
           )
         }
       />
-    </RequestLine>
+    </>
   );
 }
 

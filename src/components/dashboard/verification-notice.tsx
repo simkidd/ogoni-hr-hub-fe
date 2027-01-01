@@ -52,6 +52,20 @@ const forCompany: Messages = {
     "Your jobs are hidden from everyone. Your community centre can tell you why.",
   ],
 };
+const forDiaspora: Messages = {
+  PENDING: [
+    "An officer is checking your profile",
+    "People can ask for your advice after it is approved.",
+  ],
+  CHANGES_REQUESTED: [
+    "An officer asked you to change something",
+    "Saving your profile sends it back to be checked.",
+  ],
+  REJECTED: [
+    "Your profile was not approved",
+    "People cannot find you as a mentor. Your community centre can tell you why.",
+  ],
+};
 
 function Notice({
   status,
@@ -140,5 +154,22 @@ export const PersonNotice = ({
       messages={forPerson}
       note={lastReview?.note}
       edit={editHref ? { href: editHref, label: editLabel } : undefined}
+    />
+  );
+
+/** Shows nothing for a verified person, or before there is anything to check. */
+export const DiasporaNotice = ({
+  profile: { verification, diaspora, lastReview },
+  editHref,
+}: {
+  profile: MyProfile;
+  editHref?: string;
+}) =>
+  diaspora && (
+    <Notice
+      status={verification}
+      messages={forDiaspora}
+      note={lastReview?.note}
+      edit={editHref ? { href: editHref, label: "Edit profile" } : undefined}
     />
   );
