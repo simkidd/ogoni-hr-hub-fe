@@ -42,6 +42,7 @@ const quiet: Record<string, string> = {
   "auth.login": "logged in",
   "auth.staff_login": "logged in as staff",
   "auth.register": "created an account",
+  "auth.reset_password": "set a new password",
   "document.view": "opened a document",
   "summit.merge": "merged a summit record",
   "summit.keep_both": "kept two summit records apart",

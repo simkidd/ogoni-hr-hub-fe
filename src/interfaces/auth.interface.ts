@@ -19,6 +19,12 @@ export interface LoginInput {
   password: string;
 }
 
+export interface ResetPasswordInput {
+  /** From the link in the email. */
+  token: string;
+  password: string;
+}
+
 export interface AuthResult {
   accessToken: string;
 }

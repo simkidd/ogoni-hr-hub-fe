@@ -1,4 +1,4 @@
-import { STAFF_JOIN, STAFF_LOGIN, type Role } from "./roles";
+import { openStaffPages, type Role } from "./roles";
 
 /**
  * Who can open which signed-in pages. `proxy.ts` enforces it and the staff menu is built from it.
@@ -28,9 +28,8 @@ const rules: [path: string, roles: Role[] | "ANY"][] = [
 const ruleFor = (path: string) =>
   rules.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
 
-/** The staff login and invitations are under /admin but are open to everyone. */
 export const needsSignIn = (path: string) =>
-  path !== STAFF_LOGIN && path !== STAFF_JOIN && !!ruleFor(path);
+  !openStaffPages.includes(path) && !!ruleFor(path);
 
 export function canOpen(roles: Role[], path: string): boolean {
   const allowed = ruleFor(path)?.[1];

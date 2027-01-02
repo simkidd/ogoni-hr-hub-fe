@@ -5,6 +5,7 @@ import type {
   CurrentUser,
   LoginInput,
   RegisterInput,
+  ResetPasswordInput,
 } from "@/interfaces/auth.interface";
 import type { ApiResponse } from "@/lib/api-response";
 
@@ -26,6 +27,12 @@ export const authApi = {
   staffLogin: async (input: LoginInput) =>
     (await apiClient.post<ApiResponse<AuthResult>>("/auth/staff/login", input))
       .data.data,
+  forgotPassword: async (input: { email: string }) => {
+    await apiClient.post("/auth/forgot-password", input);
+  },
+  resetPassword: async (input: ResetPasswordInput) => {
+    await apiClient.post("/auth/reset-password", input);
+  },
   me: async () =>
     (await apiClient.get<ApiResponse<CurrentUser>>("/auth/me")).data.data,
   logout: async () => {

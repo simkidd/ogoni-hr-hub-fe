@@ -10,6 +10,7 @@ import { PasswordField } from "@/components/ui/password-field";
 import { useLogin } from "@/hooks/mutations/use-auth";
 import { useReady } from "@/hooks/use-ready";
 import type { DemoLogins } from "@/lib/demo-logins";
+import { STAFF_FORGOT } from "@/lib/roles";
 
 const schema = z.object({
   email: z.email("Enter a valid email address."),
@@ -68,14 +69,12 @@ export function LoginForm({
       <Button pending={busy} disabled={!ready}>
         {busy ? "Logging in…" : "Log in"}
       </Button>
-      {!staff && (
-        <Link
-          href="/register"
-          className="font-semibold text-forest underline underline-offset-4"
-        >
-          Create an account
+      <div className="flex flex-wrap justify-between gap-x-6 gap-y-3 font-semibold text-forest underline underline-offset-4">
+        <Link href={staff ? STAFF_FORGOT : "/forgot-password"}>
+          Forgot password?
         </Link>
-      )}
+        {!staff && <Link href="/register">Create an account</Link>}
+      </div>
       {demo && (
         <fieldset
           className="mt-4 grid gap-2 border-t border-rule pt-4"

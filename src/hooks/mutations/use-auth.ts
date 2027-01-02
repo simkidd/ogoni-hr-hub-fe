@@ -19,4 +19,20 @@ export function useRegister() {
   });
 }
 
+export const useForgotPassword = () =>
+  useMutation({ mutationFn: authApi.forgotPassword });
+
+/** Also signs this browser out, like every other one. */
+export function useResetPassword() {
+  const setToken = useAuthStore((s) => s.setAccessToken);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: authApi.resetPassword,
+    onSuccess: () => {
+      setToken(null);
+      queryClient.clear();
+    },
+  });
+}
+
 export const useLogout = () => useMutation({ mutationFn: authApi.logout });

@@ -4,8 +4,8 @@ import {
   homeForRoles,
   isStaff,
   messagesForRoles,
+  openStaffPages,
   safeNextPath,
-  STAFF_JOIN,
   STAFF_LOGIN,
 } from "@/lib/roles";
 import { readSession } from "@/lib/session-cookie";
@@ -17,7 +17,8 @@ export function proxy(request: NextRequest) {
   const redirect = (path: string) =>
     NextResponse.redirect(new URL(path, request.url));
 
-  if (pathname === STAFF_JOIN) return NextResponse.next();
+  if (pathname !== STAFF_LOGIN && openStaffPages.includes(pathname))
+    return NextResponse.next();
   if (
     pathname === "/login" ||
     pathname === "/register" ||

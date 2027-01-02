@@ -28,6 +28,16 @@ export const isStaff = (roles: Role[]) =>
 export const STAFF_LOGIN = "/admin/login";
 /** Where the link in a staff invitation leads. */
 export const STAFF_JOIN = "/admin/join";
+export const STAFF_FORGOT = "/admin/forgot-password";
+/** Where the link in a password email leads for staff. */
+export const STAFF_RESET = "/admin/reset-password";
+/** Under /admin, but open to everyone. */
+export const openStaffPages = [
+  STAFF_LOGIN,
+  STAFF_JOIN,
+  STAFF_FORGOT,
+  STAFF_RESET,
+];
 export const loginFor = (roles: Role[]) =>
   isStaff(roles) ? STAFF_LOGIN : "/login";
 
