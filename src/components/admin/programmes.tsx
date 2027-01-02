@@ -29,16 +29,10 @@ import {
   PanelHead,
   Part,
 } from "@/components/dashboard/record-parts";
+import { stateOf, statusChoices, type State } from "./opportunity-state";
 import { choices, programmeStates, StateTag } from "./tags";
 
-type State = ManagedProgramme["status"];
 type Open = { programme: ManagedProgramme | null; edit: boolean };
-
-/** An open programme is closed once its last day has passed. */
-const stateOf = ({ status, closesAt }: ManagedProgramme): State =>
-  status === "OPEN" && closesAt && new Date(closesAt) < new Date()
-    ? "CLOSED"
-    : status;
 
 const applicationsOf = (id: string) => `/admin/applications?programmeId=${id}`;
 const closing = ({ closesAt }: ManagedProgramme) =>
@@ -185,19 +179,6 @@ export function Programmes() {
     </>
   );
 }
-
-/** Once the last day has passed, only a new date opens a programme again. */
-const statusChoices = (p: ManagedProgramme): State[] =>
-  stateOf(p) !== p.status
-    ? []
-    : (
-        {
-          OPEN: ["PAUSED", "CLOSED"],
-          PAUSED: ["OPEN", "CLOSED"],
-          CLOSED: ["OPEN"],
-          DRAFT: ["OPEN"],
-        } satisfies Record<State, State[]>
-      )[p.status];
 
 function StatusModal({
   change,

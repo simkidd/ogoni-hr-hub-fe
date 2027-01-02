@@ -9,6 +9,14 @@ export const useEnquiries = (filter: EnquiryFilter) =>
     placeholderData: keepPreviousData,
   });
 
+/** Messages to the hub itself, for admins. */
+export const useHubMessages = (filter: EnquiryFilter) =>
+  useQuery({
+    queryKey: ["enquiries", "hub", filter],
+    queryFn: () => enquiryApi.toHub(filter),
+    placeholderData: keepPreviousData,
+  });
+
 /** The newest message nobody has read. `meta.total` says how many there are. */
 export const useNewMessages = () =>
   useEnquiries({ status: "NEW", page: 1, limit: 1 });

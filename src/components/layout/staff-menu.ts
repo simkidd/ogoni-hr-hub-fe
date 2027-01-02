@@ -1,12 +1,15 @@
 import {
+  Award,
   Building,
   Building2,
   ChartColumn,
   CircleCheck,
+  GraduationCap,
   Landmark,
   LayoutDashboard,
   ListChecks,
   MapPin,
+  MessageSquare,
   ScrollText,
   Shield,
   Store,
@@ -32,7 +35,12 @@ export function staffMenu(roles: Role[], waiting?: WaitingWork): MenuGroup[] {
   const groups: MenuGroup[] = [
     {
       items: [
-        { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
+        {
+          label: "Dashboard",
+          href: "/admin",
+          icon: LayoutDashboard,
+          exact: true,
+        },
         { label: "My centre", href: "/admin/centre", icon: MapPin },
       ],
     },
@@ -50,6 +58,12 @@ export function staffMenu(roles: Role[], waiting?: WaitingWork): MenuGroup[] {
           href: "/admin/applications",
           icon: ListChecks,
           count: openApplications(waiting),
+        },
+        {
+          label: "Messages",
+          href: "/admin/messages",
+          icon: MessageSquare,
+          count: waiting?.messages ?? 0,
         },
         {
           label: "Summit list",
@@ -71,6 +85,18 @@ export function staffMenu(roles: Role[], waiting?: WaitingWork): MenuGroup[] {
       label: "Programmes",
       items: [
         { label: "Grants", href: "/admin/grants", icon: Landmark },
+        {
+          label: "Training",
+          href: "/admin/training",
+          icon: GraduationCap,
+          count: waiting?.training ?? 0,
+        },
+        {
+          label: "Scholarships",
+          href: "/admin/scholarships",
+          icon: Award,
+          count: waiting?.scholarships ?? 0,
+        },
         { label: "Centres", href: "/admin/centres", icon: Building },
       ],
     },

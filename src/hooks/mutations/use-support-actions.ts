@@ -7,8 +7,16 @@ import { scholarshipApi } from "@/lib/api/scholarship.api";
 import { trainingApi } from "@/lib/api/training.api";
 import { useRefreshingMutation } from "./use-refreshing-mutation";
 
+/** Shows its own message, because a list of new messages drops the one that was marked. */
 export const useMarkEnquiry = () =>
-  useRefreshingMutation(enquiryApi.mark, "enquiries");
+  useRefreshingMutation(
+    async (input: Parameters<typeof enquiryApi.mark>[0]) => {
+      await enquiryApi.mark(input);
+      toast.success("Message updated.");
+    },
+    "enquiries",
+    "waiting-work",
+  );
 /** Shows its own message, because the row that asked for it is gone by then. */
 export const useRemoveSaved = () =>
   useRefreshingMutation(async (id: string) => {

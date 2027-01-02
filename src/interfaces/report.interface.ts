@@ -15,6 +15,11 @@ export interface WaitingWork {
   verifications: Record<VerificationItem["type"], number> | null;
   applications: Record<Exclude<FundingStatus, "DRAFT">, number> | null;
   possibleDuplicates: number | null;
+  /** People who applied and have no decision yet. */
+  training: number | null;
+  scholarships: number | null;
+  /** New messages to the hub. */
+  messages: number | null;
 }
 
 /** Empty means all time, or all areas. */

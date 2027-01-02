@@ -10,10 +10,8 @@ import { documentTypes, fundingTypes } from "@/lib/format";
 import type { DocumentType } from "@/interfaces/document.interface";
 import type { ManagedProgramme } from "@/interfaces/funding.interface";
 import { PanelForm, PanelHead } from "@/components/dashboard/record-parts";
+import { lastDay, text } from "./form-rules";
 import { choices, programmeStates } from "./tags";
-
-const text = (max: number, message: string) =>
-  z.string().trim().min(1, message).max(max, `Use ${max} characters or less.`);
 
 const schema = z.object({
   name: text(120, "Enter the name."),
@@ -27,10 +25,7 @@ const schema = z.object({
       (n) => Number.isInteger(n) && n >= 1 && n <= 1_000_000_000,
       "Enter whole naira, up to 1,000,000,000.",
     ),
-  // The last day counts until midnight in Nigeria.
-  closesAt: z
-    .string()
-    .transform((day) => (day ? `${day}T22:59:59.000Z` : null)),
+  closesAt: lastDay,
   supports: text(2000, "Say what the money can be used for."),
   eligibility: text(2000, "Say who can apply."),
   requiredDocuments: z.array(

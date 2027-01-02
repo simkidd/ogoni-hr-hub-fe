@@ -1,18 +1,22 @@
 "use client";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { Mail, Phone } from "lucide-react";
-import { toast } from "sonner";
 import { textLink } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { useMarkEnquiry } from "@/hooks/mutations/use-support-actions";
 import { useEnquiries } from "@/hooks/queries/use-enquiries";
 import { useUrlFilter } from "@/hooks/use-url-filter";
+import type { PageMeta } from "@/lib/api-response";
 import { formatRecent, joined } from "@/lib/format";
 import type { Enquiry, EnquiryFilter } from "@/interfaces/enquiry.interface";
 import { PageButtons } from "./page-buttons";
 import { card, Initials, Nothing, PageHead, Tag, type Tone } from "./parts";
 
-const statuses: Record<Enquiry["status"], [label: string, tone: Tone]> = {
+export const messageStatuses: Record<
+  Enquiry["status"],
+  [label: string, tone: Tone]
+> = {
   NEW: ["New", "now"],
   READ: ["Read", "plain"],
   REPLIED: ["Replied", "good"],
@@ -25,49 +29,70 @@ export function Messages() {
     { status: () => false },
   );
   const enquiries = useEnquiries(filter);
-  const goTo = (page: number) => change({ page });
   return (
     <>
       <PageHead
         title="Messages"
         intro="Reply by email or phone, then mark the message as replied."
       />
-      <QueryState queries={[enquiries]}>
-        {() =>
-          enquiries.data!.items.length ? (
-            <>
-              <ul className="grid gap-4">
-                {enquiries.data!.items.map((e) => (
-                  <Message key={e.id} enquiry={e} />
-                ))}
-              </ul>
-              {enquiries.data!.meta.totalPages > 1 && (
-                <div className={card}>
-                  <PageButtons meta={enquiries.data!.meta} onPage={goTo} />
-                </div>
-              )}
-            </>
-          ) : filter.page > 1 ? (
-            <div className="grid justify-items-start gap-3">
-              <Nothing>There is nothing on page {filter.page}.</Nothing>
-              <Button type="button" variant="outline" onClick={() => goTo(1)}>
-                Go to page 1
-              </Button>
-            </div>
-          ) : (
-            <Nothing>
-              No messages yet. People write to you from your public page.
-            </Nothing>
-          )
-        }
-      </QueryState>
+      <MessageList
+        query={enquiries}
+        empty="No messages yet. People write to you from your public page."
+        onPage={(page) => change({ page })}
+      />
     </>
+  );
+}
+
+/** One page of messages, with buttons for the other pages. */
+export function MessageList({
+  query,
+  empty,
+  onPage,
+}: {
+  query: Pick<
+    UseQueryResult<{ items: Enquiry[]; meta: PageMeta }>,
+    "data" | "error" | "refetch"
+  >;
+  /** Shown when there is nothing. */
+  empty: string;
+  onPage: (page: number) => void;
+}) {
+  return (
+    <QueryState queries={[query]}>
+      {() => {
+        const { items, meta } = query.data!;
+        return items.length ? (
+          <>
+            <ul className="grid gap-4">
+              {items.map((e) => (
+                <Message key={e.id} enquiry={e} />
+              ))}
+            </ul>
+            {meta.totalPages > 1 && (
+              <div className={card}>
+                <PageButtons meta={meta} onPage={onPage} />
+              </div>
+            )}
+          </>
+        ) : meta.page > 1 ? (
+          <div className="grid justify-items-start gap-3">
+            <Nothing>There is nothing on page {meta.page}.</Nothing>
+            <Button type="button" variant="outline" onClick={() => onPage(1)}>
+              Go to page 1
+            </Button>
+          </div>
+        ) : (
+          <Nothing>{empty}</Nothing>
+        );
+      }}
+    </QueryState>
   );
 }
 
 function Message({ enquiry: e }: { enquiry: Enquiry }) {
   const mark = useMarkEnquiry();
-  const [label, tone] = statuses[e.status];
+  const [label, tone] = messageStatuses[e.status];
   const contact = `${textLink} inline-flex min-h-11 items-center gap-2 break-all`;
   const button = (status: "READ" | "REPLIED", text: string) => (
     <Button
@@ -76,12 +101,7 @@ function Message({ enquiry: e }: { enquiry: Enquiry }) {
       aria-label={`${text}: ${e.name}`}
       pending={mark.isPending && mark.variables.status === status}
       disabled={mark.isPending}
-      onClick={() =>
-        mark.mutate(
-          { id: e.id, status },
-          { onSuccess: () => toast.success("Message updated.") },
-        )
-      }
+      onClick={() => mark.mutate({ id: e.id, status })}
     >
       {text}
     </Button>
