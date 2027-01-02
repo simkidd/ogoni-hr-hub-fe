@@ -132,7 +132,9 @@ export function MyMentoring() {
             <Nothing>{chosen.nothing}</Nothing>
           );
           const offer = (
+            // The key keeps its open form when the box moves below the list.
             <MentorProfileBox
+              key="offer"
               mentor={mentor.data!}
               verification={profile.data!.verification}
             />
