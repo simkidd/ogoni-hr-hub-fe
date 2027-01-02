@@ -11,7 +11,10 @@ import { QueryState } from "@/components/ui/query-state";
 import { RecordTable } from "@/components/ui/record-table";
 import { RowMenu } from "@/components/ui/row-menu";
 import { TableSkeleton } from "@/components/ui/skeleton";
-import { useCancelInvitation } from "@/hooks/mutations/use-invitation-actions";
+import {
+  useCancelInvitation,
+  useInviteStaff,
+} from "@/hooks/mutations/use-invitation-actions";
 import { useCurrentUser } from "@/hooks/queries/use-current-user";
 import { useAccounts } from "@/hooks/queries/use-directory";
 import { useInvitations } from "@/hooks/queries/use-invitations";
@@ -21,6 +24,7 @@ import { staffLabels } from "@/lib/roles";
 import type {
   AccountFilter,
   Invitation,
+  SentInvitation,
 } from "@/interfaces/directory.interface";
 import type { Tone } from "@/components/dashboard/parts";
 import {
@@ -28,6 +32,7 @@ import {
   statusAction,
   type ChangingAccount,
 } from "./account-status-modal";
+import { InvitationLink } from "./invitation-link";
 import { InviteStaff } from "./invite-staff";
 import { RecordPages } from "./record-pages";
 import { SuspendedTag } from "./tags";
@@ -150,7 +155,10 @@ const stateOf = (i: Invitation): [label: string, tone: Tone] =>
 function Invitations() {
   const invitations = useInvitations();
   const cancel = useCancelInvitation();
+  const invite = useInviteStaff();
   const [cancelling, setCancelling] = useState<Invitation | null>(null);
+  const [resending, setResending] = useState<Invitation | null>(null);
+  const [unsent, setUnsent] = useState<SentInvitation | null>(null);
   return (
     <>
       <QueryState queries={[invitations]} skeleton={<TableSkeleton rows={4} />}>
@@ -171,15 +179,20 @@ function Invitations() {
                       {label}
                     </Tag>,
                   ],
-                  actions: label === "Waiting" && (
+                  actions: (label === "Waiting" || label === "Expired") && (
                     <RowMenu
                       name={i.email}
                       actions={[
-                        {
-                          label: "Cancel invitation",
-                          danger: true,
-                          onClick: () => setCancelling(i),
-                        },
+                        { label: "Send again", onClick: () => setResending(i) },
+                        ...(label === "Waiting"
+                          ? [
+                              {
+                                label: "Cancel invitation",
+                                danger: true,
+                                onClick: () => setCancelling(i),
+                              },
+                            ]
+                          : []),
                       ]}
                     />
                   ),
@@ -209,6 +222,44 @@ function Invitations() {
         }
         onClose={() => setCancelling(null)}
       />
+      <ConfirmModal
+        open={!!resending}
+        title="Send the invitation again?"
+        text={`${resending?.email} gets a new link for 7 days. The earlier link stops working.`}
+        confirmLabel="Send again"
+        pending={invite.isPending}
+        onConfirm={() =>
+          resending &&
+          invite.mutate(
+            {
+              email: resending.email,
+              role: resending.role,
+              ...(resending.centre && { centreId: resending.centre.id }),
+            },
+            {
+              onSuccess: (sent) => {
+                setResending(null);
+                if (sent.token) setUnsent(sent);
+                else toast.success(`Invitation sent to ${sent.email}.`);
+              },
+            },
+          )
+        }
+        onClose={() => setResending(null)}
+      />
+      <Drawer
+        open={!!unsent}
+        onClose={() => setUnsent(null)}
+        label="Invitation link"
+      >
+        {unsent?.token && (
+          <InvitationLink
+            email={unsent.email}
+            token={unsent.token}
+            onClose={() => setUnsent(null)}
+          />
+        )}
+      </Drawer>
     </>
   );
 }

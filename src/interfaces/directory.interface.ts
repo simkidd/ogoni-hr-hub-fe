@@ -99,6 +99,12 @@ export interface InviteInput {
   centreId?: string;
 }
 
+export interface SentInvitation {
+  email: string;
+  /** Only when the email was not sent, so the administrator can pass the link on. */
+  token?: string;
+}
+
 export interface AcceptInvitationInput {
   token: string;
   fullName: string;

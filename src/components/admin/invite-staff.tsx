@@ -1,6 +1,5 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -8,14 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
 import { useInviteStaff } from "@/hooks/mutations/use-invitation-actions";
 import { useRegistrationCentres } from "@/hooks/queries/use-centres";
-import { STAFF_JOIN, staffLabels } from "@/lib/roles";
+import { staffLabels } from "@/lib/roles";
 import type { StaffRole } from "@/interfaces/directory.interface";
-import {
-  PanelBody,
-  PanelForm,
-  PanelHead,
-  Part,
-} from "@/components/dashboard/record-parts";
+import { PanelForm, PanelHead } from "@/components/dashboard/record-parts";
+import { InvitationLink } from "./invitation-link";
 
 const jobs: Record<StaffRole, string> = {
   REGISTRATION_OFFICER: "Registers people and businesses at a centre.",
@@ -31,7 +26,6 @@ const schema = z.object({
 });
 
 export function InviteStaff({ onClose }: { onClose: () => void }) {
-  const [link, setLink] = useState("");
   const centres = useRegistrationCentres().data ?? [];
   const {
     register,
@@ -49,49 +43,16 @@ export function InviteStaff({ onClose }: { onClose: () => void }) {
   const role = useWatch({ control, name: "role" });
   const invite = useInviteStaff();
 
-  if (link)
+  const sent = invite.data;
+  if (sent?.token)
     return (
-      <>
-        <PanelHead
-          title="Send this link"
-          text={`Only for ${invite.data?.email}`}
-          onClose={onClose}
-        />
-        <PanelBody>
-          <Part>
-            <p>
-              The app does not send emails yet, so send the link yourself. It
-              works once, for 7 days, and is not shown again.
-            </p>
-            <div className="mt-4 grid gap-4">
-              <Field
-                label="Link"
-                value={link}
-                readOnly
-                onFocus={(e) => e.target.select()}
-              />
-              <Button
-                type="button"
-                onClick={() =>
-                  navigator.clipboard.writeText(link).then(
-                    () => toast.success("Link copied."),
-                    () =>
-                      toast.error("Could not copy. Select the link instead."),
-                  )
-                }
-              >
-                Copy link
-              </Button>
-            </div>
-          </Part>
-        </PanelBody>
-      </>
+      <InvitationLink email={sent.email} token={sent.token} onClose={onClose} />
     );
   return (
     <>
       <PanelHead
         title="Invite staff"
-        text="They choose their own password."
+        text="They get an email with a link to create their account."
         onClose={onClose}
       />
       <PanelForm
@@ -103,14 +64,15 @@ export function InviteStaff({ onClose }: { onClose: () => void }) {
                 centreId && { centreId }),
             },
             {
-              onSuccess: ({ token }) =>
-                setLink(
-                  `${window.location.origin}${STAFF_JOIN}?token=${encodeURIComponent(token)}`,
-                ),
+              onSuccess: ({ email, token }) => {
+                if (token) return; // the link is shown instead
+                toast.success(`Invitation sent to ${email}.`);
+                onClose();
+              },
             },
           ),
         )}
-        buttons={<Button pending={invite.isPending}>Make the link</Button>}
+        buttons={<Button pending={invite.isPending}>Send invitation</Button>}
       >
         <Field
           label="Email"
