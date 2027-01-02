@@ -37,7 +37,7 @@ export function MyCompany() {
             <>
               {c ? (
                 <>
-                  <CompanyNotice status={c.verification} />
+                  <CompanyNotice company={c} />
                   <article className={`${card} p-5`}>
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>

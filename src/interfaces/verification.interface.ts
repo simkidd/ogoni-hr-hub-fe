@@ -33,3 +33,10 @@ export interface ReviewInput {
   status: ReviewOutcome;
   note: string;
 }
+
+/** The latest decision about the signed-in person's own record. */
+export interface LastReview {
+  status: Verification;
+  note: string | null;
+  reviewedAt: string;
+}

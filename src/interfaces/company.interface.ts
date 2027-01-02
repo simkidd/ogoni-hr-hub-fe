@@ -1,4 +1,7 @@
-import type { Verification } from "@/interfaces/verification.interface";
+import type {
+  LastReview,
+  Verification,
+} from "@/interfaces/verification.interface";
 
 /** The employer the signed-in person posts jobs for. */
 export interface Company {
@@ -8,6 +11,7 @@ export interface Company {
   location: string;
   description: string | null;
   verification: Verification;
+  lastReview: LastReview | null;
   createdAt: string;
 }
 

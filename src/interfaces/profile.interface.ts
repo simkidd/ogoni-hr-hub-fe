@@ -1,7 +1,10 @@
 import type { JobType } from "@/interfaces/job.interface";
 import type { Place } from "@/interfaces/location.interface";
 import type { Availability } from "@/interfaces/talent.interface";
-import type { Verification } from "@/interfaces/verification.interface";
+import type {
+  LastReview,
+  Verification,
+} from "@/interfaces/verification.interface";
 
 /** The signed-in person's own profile. */
 export interface MyProfile extends Place {
@@ -13,11 +16,7 @@ export interface MyProfile extends Place {
   currentLocation: string | null;
   communityId: string | null;
   verification: Verification;
-  lastReview: {
-    status: Verification;
-    note: string | null;
-    reviewedAt: string;
-  } | null;
+  lastReview: LastReview | null;
   skills: string[];
   work: {
     occupation: string;

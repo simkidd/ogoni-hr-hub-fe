@@ -1,6 +1,8 @@
 import { Clock, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { textLink } from "@/components/site/section";
+import type { MyBusiness } from "@/interfaces/business.interface";
+import type { Company } from "@/interfaces/company.interface";
 import type { MyProfile } from "@/interfaces/profile.interface";
 import type { Verification } from "@/interfaces/verification.interface";
 
@@ -16,11 +18,11 @@ const forBusiness: Messages = {
   ],
   CHANGES_REQUESTED: [
     "An officer asked you to change something",
-    "Ask at your community centre what to change. Saving your business sends it back to be checked.",
+    "Saving your business sends it back to be checked.",
   ],
   REJECTED: [
     "Your business was not approved",
-    "It is not shown in the public directory. Your community centre can tell you why.",
+    "It is not shown in the public directory. Your community centre can help you.",
   ],
 };
 const forPerson: Messages = {
@@ -45,11 +47,11 @@ const forCompany: Messages = {
   ],
   CHANGES_REQUESTED: [
     "An officer asked you to change something",
-    "Ask at your community centre what to change. Saving your company sends it back to be checked.",
+    "Saving your company sends it back to be checked.",
   ],
   REJECTED: [
     "Your company was not approved",
-    "Your jobs are hidden from everyone. Your community centre can tell you why.",
+    "Your jobs are hidden from everyone. Your community centre can help you.",
   ],
 };
 const forDiaspora: Messages = {
@@ -110,30 +112,32 @@ function Notice({
 
 /** Shows nothing for a verified business. */
 export const BusinessNotice = ({
-  status,
+  business: { verification, lastReview },
   editHref,
 }: {
-  status: Verification;
+  business: MyBusiness;
   editHref?: string;
 }) => (
   <Notice
-    status={status}
+    status={verification}
     messages={forBusiness}
+    note={lastReview?.note}
     edit={editHref ? { href: editHref, label: "Edit business" } : undefined}
   />
 );
 
 /** Shows nothing for a verified company. */
 export const CompanyNotice = ({
-  status,
+  company: { verification, lastReview },
   editHref,
 }: {
-  status: Verification;
+  company: Company;
   editHref?: string;
 }) => (
   <Notice
-    status={status}
+    status={verification}
     messages={forCompany}
+    note={lastReview?.note}
     edit={editHref ? { href: editHref, label: "Edit company" } : undefined}
   />
 );

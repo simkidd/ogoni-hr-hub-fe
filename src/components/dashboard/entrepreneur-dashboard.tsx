@@ -105,7 +105,7 @@ export function EntrepreneurDashboard() {
 
             {business && (
               <BusinessNotice
-                status={business.verification}
+                business={business}
                 editHref={`${base}/business`}
               />
             )}

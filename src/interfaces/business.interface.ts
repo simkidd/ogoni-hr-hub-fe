@@ -1,5 +1,8 @@
 import type { Place } from "@/interfaces/location.interface";
-import type { Verification } from "@/interfaces/verification.interface";
+import type {
+  LastReview,
+  Verification,
+} from "@/interfaces/verification.interface";
 
 export interface Business extends Place {
   id: string;
@@ -19,6 +22,7 @@ export interface MyBusiness extends Business {
   fundingInterests: string[];
   isPublic: boolean;
   enquiries: number;
+  lastReview: LastReview | null;
 }
 
 export interface BusinessInput {

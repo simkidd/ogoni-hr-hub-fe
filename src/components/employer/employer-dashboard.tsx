@@ -97,10 +97,7 @@ export function EmployerDashboard() {
                 </Button>
               </PageHead>
 
-              <CompanyNotice
-                status={c.verification}
-                editHref={`${base}/company`}
-              />
+              <CompanyNotice company={c} editHref={`${base}/company`} />
 
               <WorkCards
                 cards={[

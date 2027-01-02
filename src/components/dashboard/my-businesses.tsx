@@ -63,7 +63,7 @@ function Business({
 }) {
   return (
     <>
-      <BusinessNotice status={b.verification} />
+      <BusinessNotice business={b} />
       <article className={`${card} p-5`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
