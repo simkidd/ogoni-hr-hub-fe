@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Tag } from "@/components/dashboard/parts";
 import { textLink } from "@/components/site/section";
@@ -172,6 +173,7 @@ function ChooseFile({
       <Button
         type="button"
         variant="outline"
+        icon={Upload}
         aria-label={`Choose file: ${name}`}
         pending={pending}
         disabled={disabled}

@@ -1,6 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -90,6 +90,7 @@ export function MyDocuments() {
       <Button
         type="button"
         variant="outline"
+        icon={Upload}
         className="mt-4"
         onClick={() => setAdding(true)}
       >
@@ -155,6 +156,7 @@ function UploadForm({ onClose }: { onClose: () => void }) {
   return (
     <ModalForm
       submitLabel="Add document"
+      submitIcon={Upload}
       pending={upload.isPending}
       onCancel={onClose}
       onSubmit={handleSubmit(({ type, files }) =>

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { card, PageHead } from "@/components/dashboard/parts";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -65,7 +66,7 @@ export function SummitImport() {
             const file = e.target.files?.[0];
             if (file) void choose(file);
           }}
-          className="mt-4 block w-full text-[15px] file:mr-4 file:min-h-10 file:cursor-pointer file:rounded file:border file:border-solid file:border-forest file:bg-white file:px-4 file:font-semibold file:text-forest"
+          className="mt-4 block w-full text-[15px] file:mr-4 file:min-h-10 file:cursor-pointer file:rounded file:border file:border-solid file:border-forest file:bg-white file:bg-[position:16px_center] file:pr-4 file:pl-10 file:font-semibold file:text-forest"
         />
       </section>
       {sheet && <Columns key={sheet.name + sheet.lines.length} sheet={sheet} />}
@@ -174,6 +175,7 @@ function Columns({ sheet }: { sheet: Sheet }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button
             type="button"
+            icon={Upload}
             pending={save.isPending}
             disabled={!rows.length}
             onClick={() => {

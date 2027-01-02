@@ -1,4 +1,5 @@
 "use client";
+import type { LucideIcon } from "lucide-react";
 import { PanelHead } from "@/components/dashboard/record-parts";
 import { useDialog } from "@/hooks/use-dialog";
 import { Button } from "./button";
@@ -37,12 +38,14 @@ export function FormModal({
 /** The fields in two columns, then the buttons, which stay in view. */
 export const ModalForm = ({
   submitLabel,
+  submitIcon,
   pending,
   onSubmit,
   onCancel,
   children,
 }: {
   submitLabel: string;
+  submitIcon?: LucideIcon;
   pending: boolean;
   onSubmit: React.FormEventHandler;
   onCancel: () => void;
@@ -56,7 +59,9 @@ export const ModalForm = ({
       <Button type="button" variant="outline" onClick={onCancel}>
         Cancel
       </Button>
-      <Button pending={pending}>{submitLabel}</Button>
+      <Button pending={pending} icon={submitIcon}>
+        {submitLabel}
+      </Button>
     </div>
   </form>
 );
