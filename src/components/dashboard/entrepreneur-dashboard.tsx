@@ -1,5 +1,6 @@
 "use client";
 import { Landmark } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
 import { textLink } from "@/components/site/section";
 import { VerifiedBadge } from "@/components/site/verified-badge";
@@ -26,12 +27,14 @@ import {
 import type { EnquiryFilter } from "@/interfaces/enquiry.interface";
 import type {
   FundingApplication,
+  FundingProgramme,
   FundingStatus,
 } from "@/interfaces/funding.interface";
 import { ApplicationProgress } from "./application-progress";
 import { inProgress, sentAt } from "./application-status";
 import { BusinessJourney, journeyStages } from "./business-journey";
 import { Box, IconBox, Initials, Item, PageHead, Panel } from "./parts";
+import { ProgrammeModal } from "./programme-modal";
 import { BusinessNotice } from "./verification-notice";
 import { WorkCards } from "./work-cards";
 
@@ -47,6 +50,7 @@ export function EntrepreneurDashboard() {
   const newMessages = useNewMessages();
   const training = useMyTraining();
   const mentors = useMentorRequests();
+  const [viewing, setViewing] = useState<FundingProgramme | null>(null);
 
   return (
     <QueryState
@@ -214,7 +218,7 @@ export function EntrepreneurDashboard() {
                             ? `Closes ${formatDate(p.closesAt)}`
                             : "Open all year"
                         }
-                        href={`/funding/${p.id}`}
+                        onOpen={() => setViewing(p)}
                       />
                     ))}
                   </ul>
@@ -225,6 +229,11 @@ export function EntrepreneurDashboard() {
                 )}
               </Box>
             </div>
+            <ProgrammeModal
+              programme={viewing}
+              base={base}
+              onClose={() => setViewing(null)}
+            />
           </>
         );
       }}

@@ -12,23 +12,12 @@ import {
   useUploadDocument,
 } from "@/hooks/mutations/use-document-actions";
 import { useOpenDocument } from "@/hooks/mutations/use-open-document";
-import { countOf, documentTypes } from "@/lib/format";
+import { countOf, documentHints, documentTypes } from "@/lib/format";
 import type { DocumentType } from "@/interfaces/document.interface";
 import type { ApplicationRecord } from "@/interfaces/funding.interface";
 import type { RecordDocument } from "@/interfaces/record.interface";
 import { StepButtons, StepCard, stepHref } from "./apply-page";
 
-const hints: Record<DocumentType, string> = {
-  NATIONAL_ID: "A clear picture or scan of your ID.",
-  CERTIFICATE: "A training or trade certificate.",
-  BUSINESS_PROPOSAL:
-    "What you do, what you will buy and how it will help. One or two pages is enough.",
-  PROOF_OF_BUSINESS: "Something that shows your work is real and running.",
-  EQUIPMENT_QUOTE:
-    "The price from the seller, with their name and phone number.",
-  SALES_RECORDS: "Your sales book, receipts or bank statement.",
-  OTHER: "Any other document the programme asks for.",
-};
 const fileTypes = ["application/pdf", "image/jpeg", "image/png"];
 
 /** Only what the programme asks for. Each file is saved as soon as it is chosen. */
@@ -71,7 +60,7 @@ export function DocumentsStep({ draft }: { draft: ApplicationRecord }) {
               <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                 <h3 className="text-[15px] font-semibold">{name}</h3>
                 {!added.length && (
-                  <p className="text-sm text-muted">{hints[type]}</p>
+                  <p className="text-sm text-muted">{documentHints[type]}</p>
                 )}
                 {added.map((d) => (
                   <CutText key={d.id} className="text-sm text-muted">

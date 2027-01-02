@@ -59,5 +59,17 @@ export function jobPay({ payMin, payMax, payPeriod }: Job) {
 }
 export const jobDeadline = ({ closesAt }: Job) => (closesAt ? formatDate(closesAt) : "Open until filled");
 export const documentTypes: Record<DocumentType, string> = { NATIONAL_ID: "National ID", CERTIFICATE: "Certificate", BUSINESS_PROPOSAL: "Business proposal", PROOF_OF_BUSINESS: "Proof of business", EQUIPMENT_QUOTE: "Equipment quote", SALES_RECORDS: "Sales records", OTHER: "Other document" };
+/** What to send for each document. */
+export const documentHints: Record<DocumentType, string> = {
+  NATIONAL_ID: "A clear picture or scan of your ID.",
+  CERTIFICATE: "A training or trade certificate.",
+  BUSINESS_PROPOSAL:
+    "What you do, what you will buy and how it will help. One or two pages is enough.",
+  PROOF_OF_BUSINESS: "Something that shows your work is real and running.",
+  EQUIPMENT_QUOTE:
+    "The price from the seller, with their name and phone number.",
+  SALES_RECORDS: "Your sales book, receipts or bank statement.",
+  OTHER: "Any other document the programme asks for.",
+};
 export const fundingDeadline = ({ status, closesAt }: FundingProgramme) =>
   status !== "OPEN" ? fundingStatuses[status].toLowerCase() : closesAt ? `closes ${formatDate(closesAt)}` : "open all year";

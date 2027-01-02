@@ -1,5 +1,6 @@
 "use client";
-import { ButtonLink } from "@/components/ui/button";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { QueryState } from "@/components/ui/query-state";
 import {
@@ -18,6 +19,11 @@ import type {
   FundingProgramme,
 } from "@/interfaces/funding.interface";
 import { card, Nothing, PageHead, Tag } from "./parts";
+import {
+  applicationFor,
+  ProgrammeAction,
+  ProgrammeModal,
+} from "./programme-modal";
 
 type Kind = FundingProgramme["type"] | "";
 const kinds: [value: Kind, label: string][] = [
@@ -43,6 +49,7 @@ export function FundingList({
     { type: "" },
     { type: oneOf(kinds.map(([value]) => value)) },
   );
+  const [selected, setSelected] = useState<FundingProgramme | null>(null);
   const ofKind = (kind: Kind) =>
     programmes.data?.filter((p) => !kind || p.type === kind);
   return (
@@ -71,9 +78,8 @@ export function FundingList({
                   key={p.id}
                   programme={p}
                   base={base}
-                  application={applications.data!.find(
-                    (a) => a.programme.id === p.id && a.status !== "REJECTED",
-                  )}
+                  application={applicationFor(p.id, applications.data)}
+                  onView={() => setSelected(p)}
                 />
               ))}
             </ul>
@@ -82,6 +88,11 @@ export function FundingList({
           );
         }}
       </QueryState>
+      <ProgrammeModal
+        programme={selected}
+        base={base}
+        onClose={() => setSelected(null)}
+      />
     </>
   );
 }
@@ -90,10 +101,12 @@ function Programme({
   programme: p,
   application,
   base,
+  onView,
 }: {
   programme: FundingProgramme;
   application?: FundingApplication;
   base: string;
+  onView: () => void;
 }) {
   const status = application?.status;
   const deadline = fundingDeadline(p);
@@ -131,33 +144,15 @@ function Programme({
         </p>
       )}
       <div className="mt-auto flex flex-wrap gap-2.5 pt-5">
-        {application ? (
-          <ButtonLink
-            href={
-              status === "DRAFT"
-                ? `/applications/${application.id}`
-                : `${base}/applications`
-            }
-            variant={status === "DRAFT" ? "primary" : "outline"}
-            aria-label={`${status === "DRAFT" ? "Finish draft" : "Track application"}: ${p.name}`}
-          >
-            {status === "DRAFT" ? "Finish draft" : "Track application"}
-          </ButtonLink>
-        ) : (
-          <ButtonLink
-            href={`/applications/new?programme=${p.id}`}
-            aria-label={`Apply: ${p.name}`}
-          >
-            Apply
-          </ButtonLink>
-        )}
-        <ButtonLink
-          href={`/funding/${p.id}`}
+        <ProgrammeAction programme={p} base={base} />
+        <Button
+          type="button"
           variant="outline"
           aria-label={`View programme: ${p.name}`}
+          onClick={onView}
         >
           View programme
-        </ButtonLink>
+        </Button>
       </div>
     </li>
   );

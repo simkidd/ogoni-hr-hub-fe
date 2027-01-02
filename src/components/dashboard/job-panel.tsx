@@ -10,7 +10,9 @@ import { TextArea } from "@/components/ui/field";
 import { FormModal, ModalForm } from "@/components/ui/form-modal";
 import { useApplyForJob, useSaveJob } from "@/hooks/mutations/use-job-actions";
 import { useRemoveSaved } from "@/hooks/mutations/use-support-actions";
-import { useMyJobApplications } from "@/hooks/queries/use-jobs";
+import { QueryState } from "@/components/ui/query-state";
+import { DetailsSkeleton } from "@/components/ui/skeleton";
+import { useJob, useMyJobApplications } from "@/hooks/queries/use-jobs";
 import { useProfile } from "@/hooks/queries/use-profile";
 import { useSavedItems } from "@/hooks/queries/use-saved-items";
 import { jobDeadline, jobPay, jobTypes } from "@/lib/format";
@@ -18,39 +20,72 @@ import type { Job } from "@/interfaces/job.interface";
 import { IconBox } from "./parts";
 import { Facts, PanelBody, PanelHead, Part } from "./record-parts";
 
-/** One open job, with applying and saving. `base` is the dashboard it is opened from. */
+/** One job, with applying and saving. Without all its details, they load here. `base` is the dashboard it is opened from. Leave it out for people who do not apply for jobs. */
 export function JobPanel({
-  job,
+  job: given,
   base,
   onClose,
 }: {
-  job: Job | null;
-  base: string;
+  job: Job | Pick<Job, "id" | "title"> | null;
+  base?: string;
   onClose: () => void;
 }) {
   const [applying, setApplying] = useState(false);
   const stop = () => setApplying(false);
+  const full = given && "description" in given ? given : null;
+  const loaded = useJob(full ? null : (given?.id ?? null));
+  const job = full ?? loaded.data;
+  const open = job?.status === "OPEN";
   return (
     <>
-      <Drawer open={!!job} onClose={onClose} label="Job">
-        {job && (
+      <Drawer open={!!given} onClose={onClose} label="Job">
+        {given && (
           <>
             <PanelHead
               icon={<IconBox icon={Briefcase} />}
-              title={job.title}
-              text={<EmployerLine job={job} />}
+              title={given.title}
+              text={job && <EmployerLine job={job} />}
               onClose={onClose}
             />
             <PanelBody>
-              <JobFacts job={job} />
-              <Part title="What the employer will see">
-                <p>
-                  Your name, phone number and email, your work details and the
-                  note you write.
-                </p>
-              </Part>
+              <QueryState
+                queries={full ? [] : [loaded]}
+                skeleton={
+                  <div className="py-5">
+                    <DetailsSkeleton />
+                  </div>
+                }
+              >
+                {() => (
+                  <div className="divide-y divide-line">
+                    <JobFacts job={job!} />
+                    {base && open && (
+                      <Part title="What the employer will see">
+                        <p>
+                          Your name, phone number and email, your work details
+                          and the note you write.
+                        </p>
+                      </Part>
+                    )}
+                  </div>
+                )}
+              </QueryState>
             </PanelBody>
-            <Actions job={job} base={base} onApply={() => setApplying(true)} />
+            <div className="flex items-center gap-2.5 border-t border-rule px-5 py-4 sm:px-6">
+              {job && !open ? (
+                <p className="flex-1 text-muted">This job is closed.</p>
+              ) : (
+                base && (
+                  <Apply
+                    id={given.id}
+                    ready={!!job}
+                    base={base}
+                    onApply={() => setApplying(true)}
+                  />
+                )
+              )}
+              <SaveToggle id={given.id} />
+            </div>
           </>
         )}
       </Drawer>
@@ -138,49 +173,52 @@ export function JobFacts({ job }: { job: Job }) {
   );
 }
 
-function Actions({
-  job,
+function Apply({
+  id,
+  ready,
   base,
   onApply,
 }: {
-  job: Job;
+  id: string;
+  ready: boolean;
   base: string;
   onApply: () => void;
 }) {
   const applications = useMyJobApplications();
-  const savedItems = useSavedItems();
+  const applied = applications.data?.some(
+    (a) => a.job.id === id && a.status !== "WITHDRAWN",
+  );
+  return applied ? (
+    <ButtonLink href={`${base}/applications`} className="flex-1">
+      See your application
+    </ButtonLink>
+  ) : (
+    <Button
+      type="button"
+      className="flex-1"
+      disabled={!ready || !applications.data}
+      onClick={onApply}
+    >
+      Apply
+    </Button>
+  );
+}
+
+function SaveToggle({ id }: { id: string }) {
+  const items = useSavedItems();
   const save = useSaveJob();
   const remove = useRemoveSaved();
-  const applied = applications.data?.some(
-    (a) => a.job.id === job.id && a.status !== "WITHDRAWN",
-  );
-  const saved = savedItems.data?.find((s) => s.job?.id === job.id);
+  const saved = items.data?.find((s) => s.job?.id === id);
   return (
-    <div className="flex gap-2.5 border-t border-rule px-5 py-4 sm:px-6">
-      {applied ? (
-        <ButtonLink href={`${base}/applications`} className="flex-1">
-          See your application
-        </ButtonLink>
-      ) : (
-        <Button
-          type="button"
-          className="flex-1"
-          disabled={!applications.data}
-          onClick={onApply}
-        >
-          Apply
-        </Button>
-      )}
-      <Button
-        type="button"
-        variant="outline"
-        disabled={!savedItems.data}
-        pending={save.isPending || remove.isPending}
-        onClick={() => (saved ? remove.mutate(saved.id) : save.mutate(job.id))}
-      >
-        {saved ? "Unsave" : "Save"}
-      </Button>
-    </div>
+    <Button
+      type="button"
+      variant="outline"
+      disabled={!items.data}
+      pending={save.isPending || remove.isPending}
+      onClick={() => (saved ? remove.mutate(saved.id) : save.mutate(id))}
+    >
+      {saved ? "Unsave" : "Save"}
+    </Button>
   );
 }
 

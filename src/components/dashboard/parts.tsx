@@ -138,20 +138,24 @@ export const ItemList = ({ children }: { children: React.ReactNode }) => (
   <ul className={`${card} divide-y divide-line px-5`}>{children}</ul>
 );
 
-/** One line in a list. With `href`, the whole line opens the page. */
+/** One line in a list. With `href` or `onOpen`, the whole line opens it. */
 export function Item({
   icon,
   title,
   text,
   aside,
   href,
+  onOpen,
 }: {
   icon?: React.ReactNode;
   title: string;
   text?: string;
   aside?: React.ReactNode;
   href?: string;
+  onOpen?: () => void;
 }) {
+  const link =
+    "group-hover:text-forest group-hover:underline after:absolute after:inset-0";
   return (
     <li className="group relative flex items-center gap-3.5 py-4">
       {icon}
@@ -159,12 +163,17 @@ export function Item({
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold">
             {href ? (
-              <Link
-                href={href}
-                className="group-hover:text-forest group-hover:underline after:absolute after:inset-0"
-              >
+              <Link href={href} className={link}>
                 {title}
               </Link>
+            ) : onOpen ? (
+              <button
+                type="button"
+                onClick={onOpen}
+                className={`${link} text-left`}
+              >
+                {title}
+              </button>
             ) : (
               title
             )}

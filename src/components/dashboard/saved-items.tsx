@@ -1,17 +1,24 @@
 "use client";
 import { Briefcase, X } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { textLink } from "@/components/site/section";
+import { PersonPanel } from "@/components/talent/person-panel";
+import { Button } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { useRemoveSaved } from "@/hooks/mutations/use-support-actions";
 import { useSavedItems } from "@/hooks/queries/use-saved-items";
 import { formatDate, joined } from "@/lib/format";
 import type { SavedItem } from "@/interfaces/saved-item.interface";
+import { JobPanel } from "./job-panel";
 import { IconBox, Initials, ItemList, Nothing, PageHead, Panel } from "./parts";
 import { Tooltip } from "@/components/ui/tooltip";
 
-export function SavedItems() {
+/** `jobsBase` is the dashboard of people who apply for jobs. */
+export function SavedItems({ jobsBase }: { jobsBase?: string }) {
   const saved = useSavedItems();
+  const [selected, setSelected] = useState<SavedItem | null>(null);
+  const close = () => setSelected(null);
   return (
     <>
       <PageHead title="Saved" intro="People and jobs you kept for later." />
@@ -27,7 +34,10 @@ export function SavedItems() {
                   person
                 </Link>{" "}
                 or a{" "}
-                <Link href="/jobs" className={textLink}>
+                <Link
+                  href={jobsBase ? `${jobsBase}/jobs` : "/jobs"}
+                  className={textLink}
+                >
                   job
                 </Link>{" "}
                 to keep it here.
@@ -39,7 +49,7 @@ export function SavedItems() {
                 <Panel title="People">
                   <ItemList>
                     {people.map((s) => (
-                      <SavedRow key={s.id} item={s} />
+                      <SavedRow key={s.id} item={s} onView={setSelected} />
                     ))}
                   </ItemList>
                 </Panel>
@@ -48,7 +58,7 @@ export function SavedItems() {
                 <Panel title="Jobs">
                   <ItemList>
                     {jobs.map((s) => (
-                      <SavedRow key={s.id} item={s} />
+                      <SavedRow key={s.id} item={s} onView={setSelected} />
                     ))}
                   </ItemList>
                 </Panel>
@@ -57,11 +67,24 @@ export function SavedItems() {
           );
         }}
       </QueryState>
+      <PersonPanel
+        person={selected?.person ?? null}
+        onClose={close}
+        note="Only the first name is shown until they answer your message."
+      />
+      <JobPanel job={selected?.job ?? null} base={jobsBase} onClose={close} />
     </>
   );
 }
 
-function SavedRow({ item: { id, person, job } }: { item: SavedItem }) {
+function SavedRow({
+  item,
+  onView,
+}: {
+  item: SavedItem;
+  onView: (item: SavedItem) => void;
+}) {
+  const { id, person, job } = item;
   const remove = useRemoveSaved();
   const title = person?.name ?? job!.title;
   const closed =
@@ -72,14 +95,7 @@ function SavedRow({ item: { id, person, job } }: { item: SavedItem }) {
     <li className="flex items-center gap-3.5 py-4">
       {person ? <Initials name={person.name} /> : <IconBox icon={Briefcase} />}
       <div className="min-w-0 flex-1">
-        <h3 className="text-[15px] font-semibold">
-          <Link
-            href={person ? `/talent/${person.id}` : `/jobs/${job!.id}`}
-            className="hover:text-forest hover:underline"
-          >
-            {title}
-          </Link>
-        </h3>
+        <h3 className="text-[15px] font-semibold">{title}</h3>
         <p className="text-sm text-muted">
           {person
             ? person.occupation
@@ -93,13 +109,21 @@ function SavedRow({ item: { id, person, job } }: { item: SavedItem }) {
               )}
         </p>
       </div>
+      <Button
+        type="button"
+        variant="outline"
+        aria-label={`View ${title}`}
+        onClick={() => onView(item)}
+      >
+        View
+      </Button>
       <Tooltip text="Remove">
         <button
           type="button"
           aria-label={`Remove ${title}`}
           disabled={remove.isPending}
           onClick={() => remove.mutate(id)}
-          className="grid size-10 shrink-0 place-items-center rounded text-muted hover:bg-sage hover:text-ink"
+          className="grid size-10 shrink-0 -ml-2 place-items-center rounded text-muted hover:bg-sage hover:text-ink"
         >
           <X aria-hidden className="size-5" />
         </button>

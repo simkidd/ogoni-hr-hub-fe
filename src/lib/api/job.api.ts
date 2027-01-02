@@ -19,6 +19,7 @@ export const jobApi = {
       location: location || undefined,
       type: type || undefined,
     }),
+  one: (id: string) => api.get<Job>(`/jobs/${id}`),
   /** Open jobs that ask for this person's skills, best match first. Leaves out jobs they applied for. */
   matches: (filter: { page: number; limit: number }) =>
     api.page<Job>("/jobs/matches", filter),

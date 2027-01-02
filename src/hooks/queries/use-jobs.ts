@@ -21,6 +21,14 @@ export const useMatchingJobs = (
     enabled,
   });
 
+/** Nothing loads until there is an id. */
+export const useJob = (id: string | null) =>
+  useQuery({
+    queryKey: ["jobs", "one", id],
+    queryFn: () => jobApi.one(id!),
+    enabled: !!id,
+  });
+
 export const useJobFilterOptions = () =>
   useQuery({ queryKey: ["jobs", "options"], queryFn: jobApi.filterOptions });
 

@@ -4,5 +4,5 @@ import { SavedItems } from "@/components/dashboard/saved-items";
 export const metadata: Metadata = { title: "Saved" };
 
 export default function SavedPage() {
-  return <SavedItems />;
+  return <SavedItems jobsBase="/dashboard/professional" />;
 }

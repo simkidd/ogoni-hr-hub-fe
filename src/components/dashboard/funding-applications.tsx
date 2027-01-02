@@ -19,6 +19,7 @@ import type {
 import { ApplicationProgress } from "./application-progress";
 import { applicationStatuses, inProgress, sentAt } from "./application-status";
 import { Nothing, PageHead, Tag } from "./parts";
+import { ProgrammeModal } from "./programme-modal";
 import { Documents, PanelBody, PanelHead, Part } from "./record-parts";
 
 const tabs = {
@@ -163,6 +164,7 @@ function Details({
 }) {
   // The list has everything except the documents.
   const details = useFundingApplication(a.id);
+  const [viewing, setViewing] = useState(false);
   const note = a.history.at(-1)?.note;
   return (
     <>
@@ -200,10 +202,18 @@ function Details({
         </Part>
       </PanelBody>
       <div className="border-t border-rule px-5 py-4 sm:px-6">
-        <ButtonLink href={`/funding/${a.programme.id}`} variant="outline">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setViewing(true)}
+        >
           View programme
-        </ButtonLink>
+        </Button>
       </div>
+      <ProgrammeModal
+        programme={viewing ? a.programme : null}
+        onClose={() => setViewing(false)}
+      />
     </>
   );
 }
