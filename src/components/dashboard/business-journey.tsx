@@ -30,7 +30,7 @@ export function journeyStages({
   const waiting = applications.some((a) =>
     ["SUBMITTED", "UNDER_REVIEW", "SHORTLISTED"].includes(a.status),
   );
-  const draft = applications.some((a) => a.status === "DRAFT");
+  const draft = applications.find((a) => a.status === "DRAFT");
   return [
     {
       title: "Set up",
@@ -56,7 +56,7 @@ export function journeyStages({
         ["Funding approved", applications.some((a) => a.status === "APPROVED")],
       ],
       action: draft
-        ? { label: "Finish draft", href: "/applications/new/applicant" }
+        ? { label: "Finish draft", href: `/applications/${draft.id}` }
         : waiting
           ? undefined
           : { label: "Find funding", href: `${base}/funding` },

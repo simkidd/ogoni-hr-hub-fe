@@ -35,21 +35,24 @@ export const businessDefaults = (business?: MyBusiness): BusinessValues => ({
 export function BusinessFields({
   register,
   errors,
+  noun = "business",
 }: {
   register: UseFormRegister<BusinessValues>;
   errors: FieldErrors<BusinessValues>;
+  noun?: "business" | "trade";
 }) {
+  const trade = noun === "trade";
   return (
     <>
       <Field
-        label="Business name"
+        label={trade ? "Name, yours or your workshop's" : "Business name"}
         autoComplete="organization"
         error={errors.name?.message}
         {...register("name")}
       />
       <Field
-        label="Category"
-        placeholder="Food processing"
+        label={trade ? "Type of work" : "Category"}
+        placeholder={trade ? "Welding" : "Food processing"}
         error={errors.category?.message}
         {...register("category")}
       />
@@ -59,20 +62,22 @@ export function BusinessFields({
         {...register("communityId")}
       />
       <Field
-        label="Years operating"
+        label={trade ? "Years doing this work" : "Years operating"}
         inputMode="numeric"
         error={errors.yearsOperating?.message}
         {...register("yearsOperating")}
       />
       <Field
-        label="Employees"
+        label={trade ? "People who work with you" : "Employees"}
         inputMode="numeric"
         error={errors.employeeCount?.message}
         {...register("employeeCount")}
       />
       <Field
         label="Products and services, separated by commas"
-        placeholder="Garri, cassava flour"
+        placeholder={
+          trade ? "Gates, window frames, repairs" : "Garri, cassava flour"
+        }
         error={errors.products?.message}
         {...register("products")}
       />
@@ -94,7 +99,7 @@ export function BusinessFields({
             className="mt-0.5 size-5 accent-forest"
             {...register("isPublic")}
           />
-          Show this business in the public directory.
+          Show this {noun} in the public directory.
         </label>
       </div>
     </>

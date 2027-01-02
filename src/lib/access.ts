@@ -21,8 +21,7 @@ const rules: [path: string, roles: Role[] | "ANY"][] = [
   ["/dashboard/professional", ["PROFESSIONAL"]],
   ["/dashboard/entrepreneur", ["ENTREPRENEUR"]],
   ["/dashboard/diaspora", ["DIASPORA"]],
-  ["/applications/new", ["ENTREPRENEUR"]],
-  ["/applications/tracking", ["ARTISAN", "PROFESSIONAL", "ENTREPRENEUR"]],
+  ["/applications", ["ENTREPRENEUR", "ARTISAN"]],
   ["/onboarding", "ANY"],
 ];
 

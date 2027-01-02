@@ -96,25 +96,6 @@ button:disabled {
   }
 }
 
-/* Signed-in screens that have not been redesigned yet. Remove when they are, with public/fonts. */
-@font-face {
-  font-family: "Bricolage Grotesque";
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/bricolage-grotesque-600.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Space Mono";
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/space-mono-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Space Mono";
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/space-mono-700.woff2") format("woff2");
-}
 .page {
   max-width: 1280px;
   margin: 0 auto;
@@ -123,20 +104,8 @@ button:disabled {
   gap: 28px;
   grid-template-columns: minmax(0, 1fr);
 }
-.table-grid {
-  overflow-x: auto;
-}
 @media (max-width: 800px) {
-  .stack-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-  .table-grid {
-    grid-auto-columns: minmax(130px, 1fr);
-  }
   .page {
     padding: 20px 14px;
-  }
-  .page h1[style] {
-    font-size: 34px !important;
   }
 }

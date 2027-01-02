@@ -47,7 +47,6 @@ export function FundingApplications() {
     { tab: "" },
     { tab: oneOf(Object.keys(tabs)) },
   );
-  const [selected, setSelected] = useState<FundingApplication | null>(null);
   const all = applications.data ?? [];
   return (
     <>
@@ -72,43 +71,7 @@ export function FundingApplications() {
         {() => {
           const shown = all.filter(tabs[tab].has);
           return shown.length ? (
-            <RecordTable
-              columns={["Programme", "Business", "Amount", "Sent", "Status"]}
-              rows={shown.map((a) => {
-                const [label, tone] = applicationStatuses[a.status];
-                const sent = sentAt(a);
-                return {
-                  id: a.id,
-                  cells: [
-                    a.programme.name,
-                    a.business.name,
-                    amount(a.amountRequested),
-                    sent ? formatRecent(sent) : "Not sent",
-                    <Tag key="status" tone={tone}>
-                      {label}
-                    </Tag>,
-                  ],
-                  actions:
-                    a.status === "DRAFT" ? (
-                      <ButtonLink
-                        href="/applications/new/applicant"
-                        aria-label={`Finish draft: ${a.programme.name}`}
-                      >
-                        Finish
-                      </ButtonLink>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        aria-label={`View ${a.programme.name}`}
-                        onClick={() => setSelected(a)}
-                      >
-                        View
-                      </Button>
-                    ),
-                };
-              })}
-            />
+            <FundingTable applications={shown} />
           ) : (
             <Nothing>
               {all.length
@@ -118,6 +81,56 @@ export function FundingApplications() {
           );
         }}
       </QueryState>
+    </>
+  );
+}
+
+/** Applications with their status. "View" opens the details beside the page. */
+export function FundingTable({
+  applications,
+}: {
+  applications: FundingApplication[];
+}) {
+  const [selected, setSelected] = useState<FundingApplication | null>(null);
+  return (
+    <>
+      <RecordTable
+        columns={["Programme", "Business", "Amount", "Sent", "Status"]}
+        rows={applications.map((a) => {
+          const [label, tone] = applicationStatuses[a.status];
+          const sent = sentAt(a);
+          return {
+            id: a.id,
+            cells: [
+              a.programme.name,
+              a.business.name,
+              amount(a.amountRequested),
+              sent ? formatRecent(sent) : "Not sent",
+              <Tag key="status" tone={tone}>
+                {label}
+              </Tag>,
+            ],
+            actions:
+              a.status === "DRAFT" ? (
+                <ButtonLink
+                  href={`/applications/${a.id}`}
+                  aria-label={`Finish draft: ${a.programme.name}`}
+                >
+                  Finish
+                </ButtonLink>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={`View ${a.programme.name}`}
+                  onClick={() => setSelected(a)}
+                >
+                  View
+                </Button>
+              ),
+          };
+        })}
+      />
       <Drawer
         open={!!selected}
         onClose={() => setSelected(null)}

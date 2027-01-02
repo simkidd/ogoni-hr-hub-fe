@@ -1,26 +1,13 @@
 "use client";
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import {
-  businessDefaults,
-  BusinessFields,
-  businessSchema,
-} from "@/components/business/business-fields";
+import { BusinessModal } from "@/components/business/business-modal";
 import { FactList } from "@/components/site/record-list";
 import { textLink } from "@/components/site/section";
 import { VerifiedBadge } from "@/components/site/verified-badge";
 import { Button } from "@/components/ui/button";
-import { FormModal, ModalForm } from "@/components/ui/form-modal";
 import { QueryState } from "@/components/ui/query-state";
-import {
-  useCreateBusiness,
-  useUpdateBusiness,
-} from "@/hooks/mutations/use-save-business";
 import { useMyBusinesses } from "@/hooks/queries/use-businesses";
-import { useLocations } from "@/hooks/queries/use-locations";
 import { useProfile } from "@/hooks/queries/use-profile";
 import { formatDate, joined, placeOf, years } from "@/lib/format";
 import type { MyBusiness } from "@/interfaces/business.interface";
@@ -30,10 +17,8 @@ import { BusinessNotice } from "./verification-notice";
 
 export function MyBusinesses() {
   const businesses = useMyBusinesses();
-  const locations = useLocations();
   const profile = useProfile();
   const [open, setOpen] = useState<{ business?: MyBusiness } | null>(null);
-  const close = () => setOpen(null);
   return (
     <>
       <PageHead
@@ -44,7 +29,7 @@ export function MyBusinesses() {
           Add a business
         </Button>
       </PageHead>
-      <QueryState queries={[businesses, locations, profile]}>
+      <QueryState queries={[businesses, profile]}>
         {() => (
           <>
             {businesses.data!.length ? (
@@ -64,21 +49,7 @@ export function MyBusinesses() {
           </>
         )}
       </QueryState>
-      <FormModal
-        open={!!open}
-        onClose={close}
-        title={open?.business ? `Edit ${open.business.name}` : "Add a business"}
-        text={
-          open?.business
-            ? "Customers and funders see these details."
-            : "An officer checks each new business."
-        }
-      >
-        {/* The list of communities must be there first, or the chosen one is lost. */}
-        {open && locations.data && (
-          <BusinessForm business={open.business} onClose={close} />
-        )}
-      </FormModal>
+      <BusinessModal open={open} onClose={() => setOpen(null)} />
     </>
   );
 }
@@ -190,56 +161,3 @@ const Chips = ({ items, empty }: { items: string[]; empty: string }) =>
   ) : (
     <p className="text-muted">{empty}</p>
   );
-
-/** Without a business it adds a new one. */
-function BusinessForm({
-  business,
-  onClose,
-}: {
-  business?: MyBusiness;
-  onClose: () => void;
-}) {
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(businessSchema),
-    defaultValues: businessDefaults(business),
-  });
-  const create = useCreateBusiness();
-  const update = useUpdateBusiness();
-  const renamed =
-    business?.verification === "VERIFIED" &&
-    watch("name").trim() !== business.name;
-  const saved = (message: string) => ({
-    onSuccess: () => {
-      toast.success(message);
-      onClose();
-    },
-  });
-  return (
-    <ModalForm
-      submitLabel={business ? "Save changes" : "Add business"}
-      pending={create.isPending || update.isPending}
-      onCancel={onClose}
-      onSubmit={handleSubmit((v) =>
-        business
-          ? update.mutate({ id: business.id, ...v }, saved("Business saved."))
-          : create.mutate(
-              v,
-              saved("Business added. An officer will check it."),
-            ),
-      )}
-    >
-      {renamed && (
-        <p className="rounded border border-gold bg-[#fdf6e6] px-4 py-3 text-[15px] sm:col-span-2">
-          A new name must be checked by an officer, so your verified badge goes
-          away until then.
-        </p>
-      )}
-      <BusinessFields register={register} errors={errors} />
-    </ModalForm>
-  );
-}

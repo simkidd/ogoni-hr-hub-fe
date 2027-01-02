@@ -71,9 +71,12 @@ const artisan = "/dashboard/artisan";
 
 export const artisanMenu = ({
   shortlisted,
+  drafts,
   newMessages,
 }: {
   shortlisted: number;
+  /** Funding requests that are not sent yet. */
+  drafts: number;
   newMessages: number;
 }): MenuItem[] => [
   {
@@ -88,7 +91,7 @@ export const artisanMenu = ({
     label: "Applications",
     href: `${artisan}/applications`,
     icon: ListChecks,
-    count: shortlisted,
+    count: shortlisted + drafts,
     phoneBar: true,
   },
   {
@@ -98,6 +101,7 @@ export const artisanMenu = ({
     count: newMessages,
     phoneBar: true,
   },
+  { label: "Funding", href: `${artisan}/funding`, icon: Landmark },
   { label: "Training", href: `${artisan}/training`, icon: GraduationCap },
   { label: "Scholarships", href: `${artisan}/scholarships`, icon: Award },
   { label: "Saved", href: `${artisan}/saved`, icon: Bookmark },

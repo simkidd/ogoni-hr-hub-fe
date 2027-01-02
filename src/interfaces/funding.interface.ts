@@ -59,8 +59,9 @@ export interface SentApplication extends FundingApplication {
   submittedAt: string | null;
 }
 
-/** One application with everything a reviewer needs. */
-export interface ApplicationDetails extends SentApplication {
+/** One application with everything in it. */
+export interface ApplicationRecord extends FundingApplication {
+  submittedAt: string | null;
   applicant: Contact;
   business: FundingApplication["business"] & {
     category: string;
@@ -71,6 +72,19 @@ export interface ApplicationDetails extends SentApplication {
     verificationStatus: Verification;
   };
   documents: RecordDocument[];
+}
+
+/** The same for reviewers, who never see drafts. */
+export interface ApplicationDetails extends ApplicationRecord {
+  status: SentStatus;
+}
+
+/** Only what is sent changes. */
+export interface DraftInput {
+  id: string;
+  businessId?: string;
+  amountRequested?: number | null;
+  purpose?: string | null;
 }
 
 /** An empty status means all of them. */

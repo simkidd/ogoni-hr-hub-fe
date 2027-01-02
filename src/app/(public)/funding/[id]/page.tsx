@@ -35,7 +35,7 @@ export default async function FundingProgrammePage({ params }: Props) {
           </div>
           <FactList facts={[["Type", fundingTypes[programme.type]], ["Deadline", programme.closesAt ? formatDate(programme.closesAt) : "Open all year"], ["Status", fundingStatuses[programme.status]]]} />
           {programme.status === "OPEN"
-            ? <ButtonLink href="/applications/new/applicant" className="w-full">Start application</ButtonLink>
+            ? <div className="grid gap-3"><ButtonLink href={`/applications/new?programme=${programme.id}`} className="w-full">Start application</ButtonLink><p className="text-sm text-muted">For entrepreneurs, and artisans who want to grow their trade. You need a free account.</p></div>
             : <p className="text-sm text-muted">This programme is not taking applications right now.</p>}
         </aside>
       </Section>

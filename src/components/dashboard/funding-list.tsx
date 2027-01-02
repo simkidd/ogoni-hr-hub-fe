@@ -13,7 +13,10 @@ import {
   fundingDeadline,
   fundingTypes,
 } from "@/lib/format";
-import type { FundingProgramme } from "@/interfaces/funding.interface";
+import type {
+  FundingApplication,
+  FundingProgramme,
+} from "@/interfaces/funding.interface";
 import { card, Nothing, PageHead, Tag } from "./parts";
 
 type Kind = FundingProgramme["type"] | "";
@@ -23,7 +26,14 @@ const kinds: [value: Kind, label: string][] = [
   ["LOAN", "Loans"],
 ];
 
-export function FundingList() {
+/** `children` go above the list. */
+export function FundingList({
+  base,
+  children,
+}: {
+  base: string;
+  children?: React.ReactNode;
+}) {
   const programmes = useOpenProgrammes();
   const applications = useMyApplications();
   const {
@@ -41,6 +51,7 @@ export function FundingList() {
         title="Funding"
         intro="Grants and loans that are taking applications now."
       />
+      {children}
       <FilterTabs
         value={type}
         onChange={(type) => change({ type })}
@@ -59,11 +70,10 @@ export function FundingList() {
                 <Programme
                   key={p.id}
                   programme={p}
-                  status={
-                    applications.data!.find(
-                      (a) => a.programme.id === p.id && a.status !== "REJECTED",
-                    )?.status
-                  }
+                  base={base}
+                  application={applications.data!.find(
+                    (a) => a.programme.id === p.id && a.status !== "REJECTED",
+                  )}
                 />
               ))}
             </ul>
@@ -78,11 +88,14 @@ export function FundingList() {
 
 function Programme({
   programme: p,
-  status,
+  application,
+  base,
 }: {
   programme: FundingProgramme;
-  status?: string;
+  application?: FundingApplication;
+  base: string;
 }) {
+  const status = application?.status;
   const deadline = fundingDeadline(p);
   return (
     <li className={`${card} flex flex-col p-5`}>
@@ -108,19 +121,22 @@ function Programme({
         {deadline[0].toUpperCase() + deadline.slice(1)}
       </p>
       <p className="mt-3 text-[15px] text-muted">{p.supports}</p>
+      <p className="mt-3 text-sm">
+        <span className="font-semibold">For:</span> {p.eligibility}
+      </p>
       {p.requiredDocuments.length > 0 && (
         <p className="mt-3 text-sm">
           <span className="font-semibold">Prepare:</span>{" "}
           {p.requiredDocuments.map((d) => documentTypes[d]).join(", ")}
         </p>
       )}
-      <div className="mt-auto pt-5">
-        {status ? (
+      <div className="mt-auto flex flex-wrap gap-2.5 pt-5">
+        {application ? (
           <ButtonLink
             href={
               status === "DRAFT"
-                ? "/applications/new/applicant"
-                : "/dashboard/entrepreneur/applications"
+                ? `/applications/${application.id}`
+                : `${base}/applications`
             }
             variant={status === "DRAFT" ? "primary" : "outline"}
             aria-label={`${status === "DRAFT" ? "Finish draft" : "Track application"}: ${p.name}`}
@@ -129,13 +145,19 @@ function Programme({
           </ButtonLink>
         ) : (
           <ButtonLink
-            href={`/funding/${p.id}`}
-            variant="outline"
-            aria-label={`View programme: ${p.name}`}
+            href={`/applications/new?programme=${p.id}`}
+            aria-label={`Apply: ${p.name}`}
           >
-            View programme
+            Apply
           </ButtonLink>
         )}
+        <ButtonLink
+          href={`/funding/${p.id}`}
+          variant="outline"
+          aria-label={`View programme: ${p.name}`}
+        >
+          View programme
+        </ButtonLink>
       </div>
     </li>
   );

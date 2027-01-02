@@ -8,6 +8,21 @@ export const useMyApplications = () =>
     queryFn: fundingApi.myApplications,
   });
 
+/** One of this person's own applications, a draft too. */
+export const useMyApplication = (id: string) =>
+  useQuery({
+    queryKey: ["funding-applications", "one", id],
+    queryFn: () => fundingApi.myApplication(id),
+  });
+
+/** Waits until `id` is known. */
+export const useProgramme = (id?: string) =>
+  useQuery({
+    queryKey: ["funding-programmes", "one", id],
+    queryFn: () => fundingApi.programme(id!),
+    enabled: !!id,
+  });
+
 export const useOpenProgrammes = () =>
   useQuery({
     queryKey: ["funding-programmes", "open"],

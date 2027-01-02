@@ -12,7 +12,7 @@ type Messages = Record<
 const forBusiness: Messages = {
   PENDING: [
     "An officer is checking your business",
-    "You can use your dashboard and apply for funding while you wait.",
+    "You can start a funding application while you wait, and send it after the check.",
   ],
   CHANGES_REQUESTED: [
     "An officer asked you to change something",
