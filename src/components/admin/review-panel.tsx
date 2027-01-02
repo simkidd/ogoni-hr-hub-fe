@@ -154,7 +154,6 @@ function Details({
           </p>
         ) : (
           <CheckDecision
-            type={record.type}
             pending={review.isPending ? review.variables.status : undefined}
             onDecide={(status, note) =>
               review.mutate(
@@ -174,16 +173,12 @@ function Details({
 }
 
 function CheckDecision({
-  type,
   pending,
   onDecide,
 }: {
-  type: RecordRef["type"];
   pending?: ReviewInput["status"];
   onDecide: (status: ReviewInput["status"], note: string) => void;
 }) {
-  // Only people are shown the note in their own dashboard.
-  const seen = type === "person" ? " They will see this." : "";
   return (
     <Decision
       choices={[
@@ -191,12 +186,18 @@ function CheckDecision({
         {
           status: "CHANGES_REQUESTED",
           label: "Ask for changes",
-          note: { label: `What needs to change?${seen}`, required: true },
+          note: {
+            label: "What needs to change? They will see this.",
+            required: true,
+          },
         },
         {
           status: "REJECTED",
           label: "Reject",
-          note: { label: `Why is it rejected?${seen}`, required: true },
+          note: {
+            label: "Why is it rejected? They will see this.",
+            required: true,
+          },
         },
       ]}
       pending={pending}
