@@ -4,16 +4,34 @@ import type { ApiResponse, PageMeta } from "./api-response";
 
 type Params = Record<string, string | number | undefined>;
 
+/** Waits before the second and third tries, in milliseconds. */
+const waits = [400, 1200];
+
+/** Tries again when the API does not answer or fails, because most of these problems pass in a second. */
+async function fetchWithRetry(url: string) {
+  const signal = AbortSignal.timeout(10_000); // for all the tries together
+  for (let tries = 0; ; tries++) {
+    const last = tries === waits.length;
+    try {
+      const res = await fetch(url, {
+        // Always fresh, so a profile someone hides is gone at once.
+        cache: "no-store",
+        signal,
+      });
+      if (res.status < 500 || last) return res;
+    } catch (e) {
+      if (last || signal.aborted) throw e;
+    }
+    await new Promise((done) => setTimeout(done, waits[tries]));
+  }
+}
+
 async function request(path: string, params: Params = {}) {
   await connection(); // so a build does not need the API to be running
   const query = new URLSearchParams(
     Object.entries(params).flatMap(([k, v]) => (v ? [[k, String(v)]] : [])),
   ).toString();
-  return fetch(`${API_BASE_URL}${path}${query ? `?${query}` : ""}`, {
-    // Always fresh, so a profile someone hides is gone at once.
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
+  return fetchWithRetry(`${API_BASE_URL}${path}${query ? `?${query}` : ""}`);
 }
 
 async function read<T>(res: Response) {
@@ -42,3 +60,10 @@ export const publicApi = {
       : (await read<T>(res)).data;
   },
 };
+
+/** For a part the page can do without: null when it cannot load, so the rest of the page still shows. Call `connection()` in the page first. */
+export const optional = <T>(part: Promise<T>): Promise<T | null> =>
+  part.catch((e) => {
+    console.error("Left out a part of the page.", e);
+    return null;
+  });

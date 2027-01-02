@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { CentreRows } from "@/components/site/centre-rows";
 import { Photo } from "@/components/site/photo";
 import { RecordList, RecordRow } from "@/components/site/record-list";
@@ -17,8 +18,9 @@ import {
   joined,
   placeOf,
 } from "@/lib/format";
-import { publicApi } from "@/lib/public-api";
+import { optional, publicApi } from "@/lib/public-api";
 import type { Business } from "@/interfaces/business.interface";
+import type { Centre } from "@/interfaces/location.interface";
 import type { Job } from "@/interfaces/job.interface";
 import type { PublicTotals } from "@/interfaces/report.interface";
 import type { Talent } from "@/interfaces/talent.interface";
@@ -53,19 +55,24 @@ const funding = [
 ];
 
 export default async function HomePage() {
-  const [totals, talent, businesses, jobs] = await Promise.all([
-    publicApi.get<PublicTotals>("/reports/public"),
-    publicApi.page<Talent>("/talent", { limit: 4 }),
-    publicApi.page<Business>("/businesses", { limit: 3 }),
-    publicApi.page<Job>("/jobs", { limit: 3 }),
+  await connection();
+  // The page still opens when the API is down. Parts that could not load are left out.
+  const [totals, talent, businesses, jobs, centres] = await Promise.all([
+    optional(publicApi.get<PublicTotals>("/reports/public")),
+    optional(publicApi.page<Talent>("/talent", { limit: 4 })),
+    optional(publicApi.page<Business>("/businesses", { limit: 3 })),
+    optional(publicApi.page<Job>("/jobs", { limit: 3 })),
+    optional(publicApi.get<Centre[]>("/centres")),
   ]);
-  const featured = businesses.items;
-  const stats: [number, string][] = [
-    [totals.people, "People registered"],
-    [totals.verified, "Verified profiles"],
-    [totals.businesses, "Businesses"],
-    [totals.openJobs, "Employment opportunities"],
-  ];
+  const featured = businesses?.items ?? [];
+  const stats: [number, string][] = totals
+    ? [
+        [totals.people, "People registered"],
+        [totals.verified, "Verified profiles"],
+        [totals.businesses, "Businesses"],
+        [totals.openJobs, "Employment opportunities"],
+      ]
+    : [];
   return (
     <>
       <section className="on-dark grid bg-forest text-white lg:grid-cols-[1.22fr_1fr]">
@@ -108,23 +115,25 @@ export default async function HomePage() {
       </section>
       <div className="stripes h-3.5" />
 
-      <div className="bg-white py-10">
-        <div className={container}>
-          <dl className="grid grid-cols-2 gap-y-8 lg:grid-cols-4">
-            {stats.map(([value, label]) => (
-              <div
-                key={label}
-                className="flex flex-col-reverse justify-end border-l border-rule pl-5"
-              >
-                <dt className="text-muted">{label}</dt>
-                <dd className="font-display text-4xl font-light tracking-[-0.02em] text-forest sm:text-[44px]">
-                  {formatNumber(value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+      {stats.length > 0 && (
+        <div className="bg-white py-10">
+          <div className={container}>
+            <dl className="grid grid-cols-2 gap-y-8 lg:grid-cols-4">
+              {stats.map(([value, label]) => (
+                <div
+                  key={label}
+                  className="flex flex-col-reverse justify-end border-l border-rule pl-5"
+                >
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-display text-4xl font-light tracking-[-0.02em] text-forest sm:text-[44px]">
+                    {formatNumber(value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
-      </div>
+      )}
 
       <Section>
         <SectionHeading title="Explore Ogoni communities" />
@@ -147,7 +156,7 @@ export default async function HomePage() {
         </ul>
       </Section>
 
-      {talent.items.length > 0 && (
+      {talent && talent.items.length > 0 && (
         <Section tone="white">
           <SectionHeading
             title="Discover Ogoni talent"
@@ -191,7 +200,7 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {jobs.items.length > 0 && (
+      {jobs && jobs.items.length > 0 && (
         <Section tone="white">
           <SectionHeading
             title="Jobs and contracts"
@@ -291,7 +300,7 @@ export default async function HomePage() {
             Find a registration centre
           </ButtonLink>
         </div>
-        <CentreRows />
+        {centres && <CentreRows list={centres} />}
       </Section>
 
       <Section tone="white">
