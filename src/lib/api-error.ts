@@ -12,6 +12,12 @@ export class ApiError extends Error {
   }
 }
 
+/** The API is restarting or waking up, so it will probably answer soon. */
+export const isRestarting = (error: unknown) =>
+  error instanceof ApiError &&
+  error.code === "UNAVAILABLE" &&
+  (error.status ?? 0) >= 502;
+
 export function toApiError(error: unknown): ApiError {
   if (axios.isAxiosError(error)) {
     const body = error.response?.data as Partial<ApiErrorResponse> | undefined;

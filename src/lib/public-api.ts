@@ -4,10 +4,10 @@ import type { ApiResponse, PageMeta } from "./api-response";
 
 type Params = Record<string, string | number | undefined>;
 
-/** Waits before the second and third tries, in milliseconds. */
-const waits = [400, 1200];
+/** Waits between the tries, in milliseconds. Long enough for the API to restart. */
+const waits = [400, 1200, 2500, 4000];
 
-/** Tries again when the API does not answer or fails, because most of these problems pass in a second. */
+/** Tries again when the API does not answer or fails, because most of these problems pass in a few seconds. */
 async function fetchWithRetry(url: string) {
   const signal = AbortSignal.timeout(10_000); // for all the tries together
   for (let tries = 0; ; tries++) {

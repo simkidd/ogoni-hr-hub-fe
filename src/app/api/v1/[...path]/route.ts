@@ -40,7 +40,11 @@ async function forward(request: NextRequest) {
         redirect: "manual",
       },
     );
-  } catch {
+  } catch (e) {
+    const { message, cause } = e as Error & { cause?: { code?: string } };
+    console.warn(
+      `The backend did not answer at ${API_BASE_URL} (${cause?.code ?? message}). It may be restarting.`,
+    );
     return new Response(null, { status: 502 }); // api-error.ts explains it to the person
   }
 
